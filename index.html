@@ -1,0 +1,3043 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>墓志铭</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+--paper: #faf9f5;
+--paper-2: #f5f0e8;
+--card: #efe9de;
+--cream-strong: #e8e0d2;
+--ink: #141413;
+--ink-2: #3d3d3a;
+--ink-3: #6c6a64;
+--ink-4: #8e8b82;
+--line: #e6dfd8;
+--line-soft: #ebe6df;
+--seal: #cc785c;
+--seal-active: #a9583e;
+--seal-soft: #f4e4da;
+--gold: #96700f;
+--ok: #3f7d52;
+--err: #c64545;
+--err-soft: #f7e4e1;
+--slab: #181715;
+--slab-ink: #faf9f5;
+--slab-soft: #a09d96;
+--slab-line: #37342e;
+--shadow: none;
+--radius: 12px;
+--font-serif: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "SimSun", serif;
+--font-sans: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--paper: #181715;
+--paper-2: #1f1e1b;
+--card: #252320;
+--cream-strong: #322e28;
+--ink: #faf9f5;
+--ink-2: #d8d4cb;
+--ink-3: #a09d96;
+--ink-4: #8e8b82;
+--line: #37342e;
+--line-soft: #2a2823;
+--seal: #cc785c;
+--seal-active: #a9583e;
+--seal-soft: #3a2a23;
+--gold: #d4a017;
+--ok: #5db872;
+--err: #da8383;
+--err-soft: #382423;
+--slab: #252320;
+--slab-ink: #faf9f5;
+--slab-soft: #a09d96;
+--slab-line: #454138;
+--shadow: none;
+}
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+::selection { background: var(--seal-soft);}
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: 72px;}
+body {
+margin: 0;
+background: var(--paper);
+color: var(--ink);
+font-family: var(--font-sans);
+font-size: 16px;
+line-height: 1.7;
+overflow-x: clip;
+width: 100%;
+max-width: 100vw;
+}
+img, svg, video, canvas { max-width: 100%;}
+button, a, input, select, textarea, summary, [role="button"] { touch-action: manipulation;}
+input, textarea, select { scroll-margin-top: 84px; scroll-margin-bottom: 96px;}
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem;}
+button { font-family: inherit; cursor: pointer;}
+input, select, textarea { font-family: inherit; font-size: 1rem; color: var(--ink);}
+.serif { font-family: var(--font-serif);}
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 72px;}
+
+/* ---------- 顶栏品牌与同步状态 ---------- */
+.brand {
+border: none; background: transparent; color: var(--ink);
+font-family: var(--font-serif); font-size: 1.28rem; letter-spacing:.22em;
+padding: 4px 10px 4px 2px; min-height: 2.75rem; line-height: 1;
+}
+.quiet-caption { color: var(--ink-3); font-size:.88rem; margin: 0 0 6px;}
+.sync-status { display: inline-flex; align-items: center; gap: 7px; font-size:.82rem; color: var(--ink-3); white-space: nowrap;}
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-4); flex: none;}
+.sync-status.ok .sync-dot { background: var(--ok);}
+.sync-status.local .sync-dot { background: var(--gold);}
+
+/* ---------- 顶栏与菜单 ---------- */
+.topbar {
+position: sticky; top: 0; z-index: 30;
+background: color-mix(in srgb, var(--paper) 86%, transparent);
+backdrop-filter: blur(14px) saturate(1.4);
+-webkit-backdrop-filter: blur(14px) saturate(1.4);
+display: flex; justify-content: space-between; align-items: center;
+min-height: 56px; padding: 6px 16px;
+border-bottom: 1px solid var(--line-soft);
+}
+.topbar-right { display: flex; align-items: center; gap: 14px;}
+.menu-btn {
+display: inline-flex; align-items: center; justify-content: center;
+border: none; background: transparent; color: var(--ink);
+border-radius: 8px; padding: 10px; min-height: 2.75rem; min-width: 2.75rem;
+}
+.menu-btn:hover { background: var(--paper-2);}
+.menu-btn svg { display: block;}
+.menu-drawer {
+position: absolute; top: calc(100% + 6px); right: 12px;
+width: min(300px, calc(100vw - 24px));
+background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+box-shadow: 0 10px 32px rgba(20, 20, 19,.16);
+padding: 6px; display: flex; flex-direction: column; gap: 2px;
+}
+.menu-drawer[hidden] { display: none;}
+.menu-drawer button {
+border: none; background: transparent; color: var(--ink-2); text-align: left;
+padding: 12px 14px; border-radius: 8px; font-size: 1rem; min-height: 3rem; font-weight: 500;
+width: 100%;
+}
+.menu-drawer button:hover { background: var(--paper-2); color: var(--ink);}
+.menu-drawer button.current { background: var(--card); color: var(--ink);}
+.menu-foot { border-top: 1px solid var(--line-soft); margin-top: 4px; padding-top: 6px;}
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--paper); flex: none;}
+.lang-switch button { border: none; background: transparent; color: var(--ink-3); font-size: .82rem; font-weight: 500; padding: 4px 10px; min-height: 2rem; border-radius: 999px; line-height: 1.2; white-space: nowrap;}
+.lang-switch button[aria-pressed="true"] { background: var(--cream-strong); color: var(--ink); font-weight: 600;}
+.lang-switch button:hover { color: var(--ink);}
+.lang-row { display: flex; justify-content: flex-end; margin-bottom: 14px;}
+@media (max-width: 768px) { .lang-switch button { min-height: 2.4rem; padding: 6px 12px; font-size: .86rem; } }
+@media (max-width: 380px) { .lang-switch button { padding: 6px 8px; } }
+.menu-email { display: block; padding: 6px 14px 2px; font-size:.84rem; color: var(--ink-3); word-break: break-all;}
+
+/* ---------- 登录 / 注册 ---------- */
+body.auth-mode .topbar, body.auth-mode footer.colophon,
+body.landing-mode .topbar, body.landing-mode footer.colophon { display: none;}
+body.auth-mode .wrap { padding-top: 48px;}
+body.landing-mode .wrap { padding-top: 28px;}
+
+/* ---------- 对外介绍页（未登录先看到） ---------- */
+.landing-wrap { max-width: 720px; margin: 0 auto;}
+.landing-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px;}
+.landing-brand { font-family: var(--font-serif); font-size: 1.28rem; letter-spacing:.22em; color: var(--ink); line-height: 1; padding: 4px 0;}
+.landing-hero { text-align: center; padding: 44px 0 8px;}
+.landing-hero h1 {
+font-family: var(--font-serif); font-weight: 400; letter-spacing: .01em;
+font-size: clamp(2.1rem, 7vw, 3.1rem); line-height: 1.28; margin: 0 0 18px; color: var(--ink);
+}
+.landing-hero .hero-sub { color: var(--ink-2); font-size: 1.02rem; line-height: 1.85; margin: 0 auto 28px; max-width: 600px;}
+.landing-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;}
+.landing-cta .btn { min-width: 168px;}
+.landing-cta-note { color: var(--ink-3); font-size:.88rem; margin: 14px 0 0; text-align: center;}
+.landing-sec { margin-top: 52px;}
+.landing-sec h2 { font-family: var(--font-serif); font-weight: 400; font-size: 1.55rem; margin: 0 0 12px; letter-spacing: -0.01em;}
+.landing-sec p { color: var(--ink-2); margin: 0 0 12px; line-height: 1.85;}
+.landing-sec p:last-child { margin-bottom: 0;}
+.landing-steps { list-style: none; margin: 6px 0 0; padding: 0;}
+.landing-steps li { display: flex; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line-soft);}
+.landing-steps li:first-child { border-top: none; padding-top: 6px;}
+.step-num { font-family: var(--font-serif); font-size: 1.7rem; line-height: 1.15; color: var(--seal); flex: none; width: 34px; text-align: center;}
+.landing-steps h3 { font-family: var(--font-serif); font-weight: 400; font-size: 1.16rem; margin: 2px 0 4px; color: var(--ink);}
+.landing-steps p { color: var(--ink-2); margin: 0; line-height: 1.75; font-size:.96rem;}
+.landing-sample-label { font-size:.88rem; color: var(--ink-3); margin: 0 0 10px;}
+.landing-sample-note { font-size:.86rem; color: var(--ink-3); margin: 12px 0 0; line-height: 1.7;}
+.landing-bottom { text-align: center; margin-top: 60px; padding-top: 40px; border-top: 1px solid var(--line-soft);}
+.landing-bottom h2 { font-family: var(--font-serif); font-weight: 400; font-size: 1.7rem; margin: 0 0 10px;}
+.landing-bottom p { color: var(--ink-2); margin: 0 auto 24px; max-width: 480px; line-height: 1.8;}
+.landing-foot { text-align: center; color: var(--ink-4); font-size:.84rem; margin-top: 56px; letter-spacing:.28em; text-indent:.28em;}
+.auth-back {
+border: none; background: none; color: var(--ink-3); font-size:.9rem; padding: 6px 4px; min-height: 2.5rem;
+display: inline-flex; align-items: center;
+}
+.auth-back:hover { color: var(--seal-active); text-decoration: underline;}
+@media (max-width: 640px) {
+.landing-hero { padding-top: 30px;}
+.landing-cta .btn { flex: 1 1 100%; min-height: 52px; font-size: 1rem;}
+.landing-sec { margin-top: 42px;}
+.landing-steps li { gap: 12px;}
+.step-num { width: 26px; font-size: 1.45rem;}
+}
+.auth-wrap { max-width: 430px; margin: 0 auto;}
+.auth-error {
+background: var(--err-soft); color: var(--err); border-radius: 8px;
+padding: 10px 14px; font-size:.9rem; margin-bottom: 16px;
+}
+.auth-submit { width: 100%;}
+.auth-switch { margin: 18px 0 0; text-align: center; font-size:.92rem; color: var(--ink-3);}
+.auth-toggle {
+border: none; background: none; color: var(--seal); font-size:.92rem; font-weight: 500;
+padding: 4px 6px;
+}
+.auth-toggle:hover { color: var(--seal-active); text-decoration: underline;}
+.pw-meter { display: flex; align-items: center; gap: 10px; margin-top: 8px;}
+.pw-meter[hidden] { display: none;}
+.pw-meter-track { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden;}
+.pw-meter-fill { height: 100%; width: 0; border-radius: 3px; background: var(--err); transition: width 0.2s ease, background-color 0.2s ease;}
+.pw-meter-label { font-size:.85rem; font-weight: 500; white-space: nowrap;}
+.code-row { display: flex; gap: 10px; align-items: stretch;}
+.code-row input { flex: 1; min-width: 0;}
+.code-row .btn { flex: none; white-space: nowrap;}
+#auth-code-field[hidden] { display: none;}
+#auth-confirm-field[hidden] { display: none;}
+#auth-forgot-row[hidden] { display: none;}
+.profile-email-input[readonly] { background: var(--paper-2); color: var(--ink-2); cursor: default;}
+.profile-error {
+background: var(--err-soft); color: var(--err); border-radius: 8px;
+padding: 10px 14px; font-size:.9rem; margin-bottom: 16px;
+}
+.profile-error[hidden] { display: none;}
+#profile-pw-meter[hidden] { display: none;}
+button:focus-visible, a:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px;}
+@media (max-width: 640px) {
+#btn-save-entry { flex: 1 1 100%; min-height: 3.25rem; font-size: 1rem;}
+}
+
+main { padding-top: 24px;}
+section.panel { display: none;}
+section.panel.active { display: block;}
+h2.sec-title {
+font-family: var(--font-serif); font-weight: 400; font-size: 1.65rem;
+margin: 0 0 4px; letter-spacing:-0.01em;
+}
+.sec-sub { color: var(--ink-2); margin: 0 0 22px; font-size:.95rem;}
+h3.block-title {
+font-family: var(--font-serif); font-size: 1.18rem; font-weight: 400;
+margin: 30px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line-soft); letter-spacing:-0.01em;
+}
+
+/* ---------- 卡片与表单 ---------- */
+.card {
+background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+box-shadow: var(--shadow); padding: 24px;
+}
+.field { margin-bottom: 16px;}
+.field:last-child { margin-bottom: 0;}
+label.flabel { display: block; font-size:.88rem; color: var(--ink-2); margin-bottom: 6px; font-weight: 500;}
+.field input[type="text"],.field input[type="email"],.field input[type="password"],.field input[type="date"],
+.field input[type="number"],.field select,.field textarea {
+width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+background: var(--paper); line-height: 1.6;
+}
+.field textarea { min-height: 176px; resize: vertical;}
+.field input:focus,.field textarea:focus,.field select:focus { outline: none; border-color: var(--seal); box-shadow: 0 0 0 3px rgba(204, 120, 92,.18);}
+.hint { font-size:.82rem; color: var(--ink-3); margin-top: 5px;}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;}
+@media (max-width: 640px) {.grid-2,.grid-3 { grid-template-columns: 1fr;}}
+
+.mood-row { display: flex; flex-wrap: wrap; gap: 8px;}
+.mood-row button {
+border: 1px solid var(--line); background: var(--paper); color: var(--ink-2);
+border-radius: 999px; padding: 5px 18px; font-size:.92rem; min-height: 2.75rem;
+}
+.mood-row button[aria-pressed="true"] {
+border-color: var(--cream-strong); color: var(--ink); background: var(--cream-strong); font-weight: 500;
+}
+
+.btn {
+display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+border-radius: 8px; padding: 9px 22px; font-size:.95rem; min-height: 2.75rem; font-weight: 500;
+border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { border-color: var(--ink-3);}
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line);}
+.btn.ghost:hover { border-color: var(--ink-3);}
+.btn.seal { background: var(--seal); border-color: var(--seal); color: #fff;}
+.btn.seal:hover { background: var(--seal-active); border-color: var(--seal-active);}
+.btn.seal:active { background: var(--seal-active); border-color: var(--seal-active);}
+
+.btn.small { padding: 7px 16px; min-height: 2.75rem; font-size:.88rem;}
+.btn:disabled { opacity:.4; cursor: not-allowed;}
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;}
+
+/* ---------- 无边框写作面 ---------- */
+.writer { margin-top: 2px;}
+.w-dateline input[type="date"] {
+border: none; background: transparent; color: var(--ink-3);
+font-size:.88rem; padding: 2px 0; min-height: 2rem; width: auto;
+}
+.w-dateline input[type="date"]:focus { outline: none; color: var(--ink-2);}
+.w-title {
+display: block; width: 100%; border: none; background: transparent;
+font-family: var(--font-serif); font-size: clamp(1.7rem, 5.5vw, 2.15rem); font-weight: 400;
+line-height: 1.3; padding: 10px 0 4px; color: var(--ink); caret-color: var(--seal);
+}
+.w-title::placeholder { color: var(--ink-4);}
+.w-title:focus { outline: none;}
+.writer .mood-row { margin: 16px 0 8px;}
+.w-body {
+display: block; width: 100%; border: none; background: transparent; resize: none;
+font-size: 17px; line-height: 1.8; min-height: 300px; padding: 10px 0 4px;
+color: var(--ink); caret-color: var(--seal);
+}
+.w-body::placeholder { color: var(--ink-4);}
+.w-body:focus { outline: none;}
+.writer .hint { margin-top: 4px;}
+.w-actions { margin-top: 20px;}
+
+/* ---------- 统计（一行安静小字） ---------- */
+.stats-line { color: var(--ink-3); font-size:.88rem; margin: 34px 0 6px;}
+
+/* ---------- 时间线 ---------- */
+.timeline { margin-top: 2px;}
+.entry { padding: 20px 0 22px; border-top: 1px solid var(--line-soft);}
+.entry:first-child { border-top: none; padding-top: 10px;}
+.e-date { font-size: 0.82rem; color: var(--ink-3); letter-spacing: 0.04em; }
+.e-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.entry h4 {
+font-family: var(--font-serif); font-size: 1.12rem; font-weight: 400; margin: 2px 0 4px;
+}
+.mood-tag {
+font-size:.8rem; color: var(--ink-3); line-height: 1.7; white-space: nowrap;
+}
+.entry p.e-body { margin: 0; color: var(--ink-2); white-space: pre-wrap; word-break: break-word;}
+.e-actions { margin-top: 8px; display: flex; gap: 6px; }
+.e-actions button {
+border: none; background: transparent; color: var(--ink-3); font-size:.84rem;
+padding: 6px 12px; min-height: 2.75rem; border-radius: 6px;
+}
+.e-actions button:hover { color: var(--ink); background: var(--paper-2); }
+
+/* ---------- 时间线：搜索、月份跳转、按月分组 ---------- */
+.tl-tools { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0 4px;}
+.tl-search { flex: 1 1 240px;}
+.tl-jump-wrap { flex: 1 1 180px; max-width: 260px;}
+@media (max-width: 640px) { .tl-jump-wrap { max-width: none;}}
+.tl-tools label.flabel { display: block; font-size:.88rem; color: var(--ink-2); margin-bottom: 6px; font-weight: 500;}
+.tl-tools input[type="search"],.tl-tools select {
+width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+background: var(--paper); line-height: 1.6;
+}
+.tl-tools input[type="search"]:focus,.tl-tools select:focus { outline: none; border-color: var(--seal); box-shadow: 0 0 0 3px rgba(204, 120, 92,.18);}
+.tl-status { color: var(--ink-3); font-size:.88rem; margin: 4px 0 2px;}
+.tl-status:empty { display: none;}
+.tl-group { scroll-margin-top: 76px;}
+.tl-group-head {
+display: flex; align-items: center; gap: 10px; width: 100%;
+border: none; background: transparent; color: var(--ink); text-align: left;
+padding: 16px 2px 10px; border-bottom: 1px solid var(--line);
+}
+.tl-group-head:hover .tl-group-title { color: var(--seal-active);}
+.tl-group-title { font-family: var(--font-serif); font-size: 1.22rem; font-weight: 400;}
+.tl-group-count { font-size:.82rem; color: var(--ink-3); white-space: nowrap;}
+.tl-chev { margin-left: auto; color: var(--ink-3); flex: none; transition: transform 0.18s ease;}
+.tl-group-head[aria-expanded="false"] .tl-chev { transform: rotate(-90deg);}
+.tl-group-body[hidden] { display: none;}
+@media (prefers-reduced-motion: reduce) { .tl-chev { transition: none;}}
+.empty {
+text-align: center; color: var(--ink-3); padding: 40px 16px;
+}
+.big { font-family: var(--font-serif); font-size: 1.1rem; color: var(--ink-2); margin-bottom: 6px; }
+
+.notice {
+padding: 2px 0; font-size:.9rem; color: var(--ink-2); margin: 16px 0 6px;
+display: none;
+}
+.notice.show { display: block;}
+
+/* ---------- 模拟 ---------- */
+.sim-clock { text-align: center; padding: 26px 16px 20px;}
+.days {
+font-family: var(--font-serif); font-size: 3.4rem; font-weight: 400; line-height: 1.1;
+}
+.days small { font-size: 1.1rem; font-weight: 600; color: var(--ink-2); margin-left: 4px; }
+.sim-date { color: var(--ink-3); font-size: 0.9rem; }
+.sim-status {
+margin-top: 12px; display: inline-block; padding: 4px 16px; border-radius: 999px;
+font-size:.9rem; border: 1px solid var(--line); background: var(--paper);
+}
+.sim-status.warn { border-color: var(--gold); color: var(--gold);}
+.sim-status.danger { border-color: var(--err); color: var(--err); background: var(--err-soft);}
+.sim-status.done { border-color: var(--ok); color: var(--ok);}
+
+.ladder { margin: 26px 0 6px;}
+.ladder-track { position: relative; height: 4px; background: var(--line); border-radius: 2px; margin: 34px 6px 8px;}
+.ladder-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--seal); border-radius: 2px; width: 0%; transition: width 0.5s ease;}
+.ladder-node { position: absolute; top: 50%; transform: translate(-50%, -50%); text-align: center;}
+.dotn {
+width: 15px; height: 15px; border-radius: 50%; background: var(--paper);
+border: 2px solid var(--ink-3); margin: 0 auto;
+}
+.dotn-hit { background: var(--seal); border-color: var(--seal); }
+.nlabel {
+position: absolute; top: -32px; left: 50%; transform: translateX(-50%);
+white-space: nowrap; font-size:.78rem; color: var(--ink-2);
+}
+.nlabel b { font-family: var(--font-serif); }
+.ladder-scale { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--ink-3); padding: 0 2px; }
+.ladder-legend { text-align: center; font-size: 0.8rem; color: var(--ink-2); margin: 10px 0 0; }
+
+.mail {
+border: 1px solid var(--line); border-radius: var(--radius); background: var(--card);
+padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.m-meta { font-size: 0.8rem; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.mail h4 { font-family: var(--font-serif); margin: 5px 0 6px; font-size: 1.02rem;}
+.m-body { color: var(--ink-2); font-size: 0.93rem; white-space: pre-wrap; word-break: break-word; }
+.mail.sent-final { border-color: var(--ok);}
+.m-kind {
+font-size:.72rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: var(--ink-3);
+}
+.m-kind-final { border-color: var(--ok); color: var(--ok); }
+.m-send { font-size:.78rem; }
+.m-send.ok { color: var(--ok); }
+.m-send.err { color: var(--err); }
+.m-send.pending { color: var(--ink-3); }
+.m-resend {
+border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+font-size:.78rem; padding: 2px 14px; min-height: 2rem; border-radius: 999px;
+}
+.m-resend:hover { border-color: var(--ink-3); color: var(--ink); }
+
+/* ---------- 墓志铭 ---------- */
+.style-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;}
+.style-row button {
+border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+padding: 7px 22px; border-radius: 999px; font-size:.95rem; min-height: 2.75rem;
+font-family: var(--font-serif);
+}
+.style-row button[aria-pressed="true"] { background: var(--cream-strong); color: var(--ink); border-color: var(--cream-strong); font-weight: 500;}
+.epitaph-paper {
+background: var(--slab); border: 1px solid var(--slab-line); border-radius: 12px;
+box-shadow: var(--shadow); padding: 44px 36px 36px; position: relative; color: var(--slab-ink);
+}
+.epitaph-paper::before,.epitaph-paper::after {
+content: ""; position: absolute; width: 18px; height: 18px; border-color: var(--seal); border-style: solid;
+}
+.epitaph-paper::before { top: 10px; left: 10px; border-width: 1px 0 0 1px;}
+.epitaph-paper::after { bottom: 10px; right: 10px; border-width: 0 1px 1px 0;}
+.epitaph-text {
+font-family: var(--font-serif); font-size: 1.13rem; line-height: 2.05;
+white-space: pre-wrap; word-break: break-word; margin: 0; text-align: justify;
+}
+.epitaph-basis { font-size:.84rem; color: var(--slab-soft); margin-top: 18px; border-top: 1px solid var(--slab-line); padding-top: 12px;}
+
+/* ---------- 人生回顾 ---------- */
+.review-paper {
+background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius);
+box-shadow: var(--shadow); padding: 30px 32px 26px;
+}
+.review-text { font-family: var(--font-serif); font-size: 1.05rem; line-height: 1.95; }
+.review-text p { margin: 0 0 1.05em; text-align: justify; word-break: break-word;}
+.review-text p:last-child { margin-bottom: 0;}
+.review-basis { font-size:.84rem; color: var(--ink-3); margin-top: 20px; border-top: 1px solid var(--line-soft); padding-top: 12px;}
+.review-error {
+border: 1px solid var(--err); background: var(--err-soft); border-radius: var(--radius);
+padding: 22px; color: var(--ink); text-align: center;
+}
+.review-error .big { color: var(--err);}
+.price-card {
+display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2);
+padding: 16px 20px; margin-bottom: 22px;
+}
+.price { font-family: var(--font-serif); font-size: 2rem; font-weight: 400; color: var(--seal); line-height: 1; white-space: nowrap; }
+.price small { font-size: 0.95rem; font-weight: 600; color: var(--ink-2); }
+.price-card p { margin: 0; font-size:.9rem; color: var(--ink-2);}
+
+/* ---------- 后端状态与摘要 ---------- */
+.sum-group { margin-bottom: 8px;}
+.sum-item {
+padding: 14px 0 16px; border-top: 1px solid var(--line-soft);
+}
+.sum-item.level-month { margin-left: 22px;}
+.sum-item.level-week { margin-left: 44px;}
+@media (max-width: 640px) {
+.sum-item.level-month { margin-left: 12px;}
+.sum-item.level-week { margin-left: 24px;}
+}
+.sum-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;}
+.sum-key {
+font-family: var(--font-serif); font-weight: 400; font-size: 1rem;
+}
+.sum-period {
+font-size:.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; color: var(--ink-2); white-space: nowrap;
+}
+.sum-period.year { border-color: var(--seal); color: var(--seal);}
+.sum-meta { font-size:.8rem; color: var(--ink-3);}
+.sum-content { color: var(--ink-2); font-size:.95rem; white-space: pre-wrap; word-break: break-word; margin: 0;}
+.sum-year-label {
+font-family: var(--font-serif); font-weight: 400; font-size: 1.05rem;
+margin: 22px 0 10px; color: var(--ink);
+}
+.sum-year-label:first-child { margin-top: 4px;}
+
+.toast {
+position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+background: var(--slab); color: var(--slab-ink); padding: 10px 22px; border-radius: 12px;
+font-size:.92rem; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 50;
+max-width: calc(100vw - 40px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0);}
+
+footer.colophon {
+margin-top: 64px; text-align: center; color: var(--slab-soft); font-size:.85rem;
+background: var(--slab); border: 1px solid var(--slab-line); border-radius: 12px;
+padding: 30px 20px 26px;
+}
+footer.colophon p { margin: 6px 0;}
+footer.colophon>p:first-of-type { letter-spacing: 0.3em; text-indent: 0.3em; color: var(--slab-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+.ladder-fill,.toast { transition: none;}
+}
+
+/* ============================================================
+   移动端完整适配 — 仅在 ≤768px 生效，桌面端保持原样
+   目标：无横向滚动 / 大点按区 / 键盘不遮挡 / 导航顺手 / 不拥挤
+   ============================================================ */
+@media (max-width: 768px) {
+  html { scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+  body { font-size: 16px; line-height: 1.65; }
+
+  /* --- 整体容器：利用安全区，留足底部呼吸 --- */
+  .wrap {
+    padding: 0 16px calc(56px + env(safe-area-inset-bottom, 0px));
+    max-width: 100%;
+  }
+  body.auth-mode .wrap { padding-top: 20px; }
+  main { padding-top: 18px; }
+
+  /* --- 顶栏：更矮、更稳，状态文字不挤占菜单 --- */
+  .topbar {
+    min-height: 56px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px 6px;
+    gap: 8px;
+  }
+  .brand { font-size: 1.22rem; letter-spacing: .18em; padding: 10px 12px 10px 8px; min-height: 48px; }
+  .topbar-right { gap: 6px; min-width: 0; flex: 1; justify-content: flex-end; }
+  .sync-status { font-size: .78rem; gap: 5px; max-width: 118px; overflow: hidden; }
+  .sync-status span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .menu-btn { min-width: 48px; min-height: 48px; padding: 12px; border-radius: 10px; flex: none; }
+  .menu-btn:active { background: var(--paper-2); }
+
+  /* 菜单抽屉：贴边全宽感、内部可滚、不超出视口 */
+  .menu-drawer {
+    top: calc(100% + 8px);
+    right: 8px; left: 8px;
+    width: auto; max-width: none;
+    max-height: min(72dvh, 560px);
+    overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px; border-radius: 16px;
+  }
+  .menu-drawer button { min-height: 52px; padding: 14px 16px; font-size: 1.02rem; border-radius: 10px; }
+  .menu-email { padding: 8px 16px 4px; font-size: .85rem; }
+
+  /* --- 标题与说明：层级收紧，不占太多首屏 --- */
+  h2.sec-title { font-size: 1.52rem; line-height: 1.25; margin-bottom: 6px; }
+  .sec-sub { font-size: .94rem; line-height: 1.65; margin-bottom: 18px; }
+  .quiet-caption { font-size: .86rem; margin-bottom: 4px; }
+  h3.block-title { font-size: 1.12rem; margin: 26px 0 10px; padding-bottom: 8px; }
+  .hint { font-size: .84rem; line-height: 1.55; }
+
+  /* --- 卡片：内边距收窄，圆角稍大，手指更好落点 --- */
+  .card { padding: 20px 16px; border-radius: 16px; }
+  .field { margin-bottom: 18px; }
+  label.flabel { font-size: .9rem; margin-bottom: 7px; }
+
+  /* 输入框：16px 防 iOS 缩放、48px 高、更大内边距 */
+  .field input[type="text"], .field input[type="email"], .field input[type="password"],
+  .field input[type="date"], .field input[type="number"], .field select, .field textarea,
+  .tl-tools input[type="search"], .tl-tools select {
+    padding: 12px 14px; min-height: 48px; border-radius: 10px; font-size: 16px; line-height: 1.5;
+    width: 100%;
+  }
+  .field textarea { min-height: 168px; }
+  .auth-wrap { max-width: 100%; }
+  .auth-submit { min-height: 52px !important; font-size: 1rem; border-radius: 10px; }
+  .auth-switch { margin-top: 16px; font-size: .94rem; }
+  .auth-toggle { min-height: 44px; padding: 10px 8px; display: inline-flex; align-items: center; }
+
+  /* 验证码行：手机上上下排，按钮整行好点 */
+  .code-row { flex-direction: column; gap: 10px; }
+  .code-row input { min-height: 48px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); width: 100%; font-size: 16px; }
+  .code-row .btn { width: 100%; min-height: 48px; }
+
+  /* --- 按钮体系：统一 48px 高，行内按钮可换行整行 --- */
+  .btn { min-height: 48px; padding: 11px 20px; font-size: .97rem; border-radius: 10px; }
+  .btn.small { min-height: 44px; padding: 9px 16px; }
+  .btn-row { gap: 10px; }
+  .btn-row .btn { flex: 1 1 auto; }
+  .btn-row .btn.ghost { flex: 1 1 auto; }
+  /* 主要操作整行 */
+  #btn-save-entry, #btn-generate, #btn-review, #btn-change-pw, #btn-refresh-summaries { flex: 1 1 100%; min-height: 52px; font-size: 1rem; }
+  #btn-copy, #btn-copy-review { flex: 1 1 100%; min-height: 48px; }
+  #settings-form .btn-row .btn { flex: 1 1 100%; min-height: 52px; }
+  .w-actions { margin-top: 16px; gap: 10px; }
+  #btn-cancel-edit { flex: 1 1 100%; min-height: 48px; }
+
+  /* --- 写作区：标题与正文按拇指阅读优化 --- */
+  .w-dateline input[type="date"] { min-height: 44px; padding: 8px 0; font-size: .92rem; width: 100%; }
+  .w-title { font-size: 1.62rem; line-height: 1.3; padding: 8px 0 2px; }
+  .w-body { font-size: 16px; line-height: 1.8; min-height: 260px; padding: 8px 0 4px; }
+  .writer .mood-row { margin: 14px 0 6px; gap: 8px; }
+  .mood-row { gap: 8px; }
+  .mood-row button { flex: 1 1 calc(33.333% - 6px); min-height: 44px; padding: 8px 6px; font-size: .93rem; text-align: center; }
+  .stats-line { font-size: .86rem; margin: 28px 0 4px; line-height: 1.6; word-break: break-word; }
+
+  /* --- 时间线工具：搜索与月份上下排，整宽 --- */
+  .tl-tools { flex-direction: column; gap: 12px; margin: 4px 0 6px; }
+  .tl-search, .tl-jump-wrap { flex: none; width: 100%; max-width: none; }
+  .tl-status { font-size: .86rem; margin: 6px 0 2px; }
+  .tl-group-head { padding: 14px 2px 10px; min-height: 52px; gap: 8px; }
+  .tl-group-title { font-size: 1.14rem; }
+  .tl-group-count { font-size: .8rem; }
+  .entry { padding: 16px 0 18px; }
+  .entry h4 { font-size: 1.08rem; line-height: 1.4; }
+  .e-head { gap: 6px 10px; }
+  .e-actions { gap: 8px; margin-top: 10px; }
+  .e-actions button { min-height: 44px; padding: 8px 18px; background: var(--paper-2); border-radius: 999px; font-size: .88rem; }
+  .empty { padding: 32px 12px; }
+  .notice { font-size: .88rem; line-height: 1.6; }
+
+  /* --- 风格选择：三等分整行 --- */
+  .style-row { gap: 8px; margin-bottom: 16px; }
+  .style-row button { flex: 1 1 0; min-height: 48px; padding: 10px 6px; font-size: .98rem; text-align: center; }
+
+  /* --- 墓志铭 / 回顾纸面：收边距、正文左对齐更易读 --- */
+  .epitaph-paper { padding: 28px 20px 24px; border-radius: 16px; }
+  .epitaph-paper::before { top: 8px; left: 8px; }
+  .epitaph-paper::after { bottom: 8px; right: 8px; }
+  .epitaph-text { font-size: 1.06rem; line-height: 1.95; text-align: left; }
+  .epitaph-basis { font-size: .82rem; line-height: 1.6; }
+  .review-paper { padding: 22px 18px 20px; border-radius: 16px; }
+  .review-text { font-size: 1rem; line-height: 1.9; }
+  .review-text p { text-align: left; }
+  .review-basis { font-size: .82rem; line-height: 1.6; }
+  .price-card { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; margin-bottom: 18px; }
+  .price { font-size: 1.8rem; }
+  .price-card p { font-size: .9rem; line-height: 1.6; }
+
+  /* --- 模拟区（隐藏面板也保持不溢出） --- */
+  .sim-clock { padding: 22px 12px 18px; }
+  .days { font-size: 2.7rem; }
+  .days small { font-size: 1rem; }
+  .sim-date { font-size: .86rem; line-height: 1.5; padding: 0 6px; }
+  .ladder-track { margin: 36px 10px 8px; }
+  .nlabel { font-size: .7rem; top: -28px; }
+  .ladder-scale { font-size: .72rem; }
+  .ladder-legend { font-size: .78rem; line-height: 1.6; padding: 0 4px; }
+  .sim-clock .btn-row { flex-direction: column; align-items: stretch; }
+  .sim-clock .btn-row .btn { width: 100%; flex: none; }
+  .mail { padding: 14px 14px; border-radius: 14px; }
+  .m-meta { gap: 4px 10px; font-size: .78rem; }
+  .m-body { font-size: .9rem; line-height: 1.65; }
+  .m-resend { min-height: 44px; padding: 8px 18px; }
+
+  /* --- 摘要缩进收窄，避免小屏被挤 --- */
+  .sum-item { padding: 12px 0 14px; }
+  .sum-item.level-month { margin-left: 10px; }
+  .sum-item.level-week { margin-left: 20px; }
+  .sum-head { gap: 6px 8px; }
+  .sum-content { font-size: .93rem; line-height: 1.7; }
+
+  /* --- 底部与浮层：贴合安全区，Toast 不贴边 --- */
+  footer.colophon { margin-top: 44px; padding: 24px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 16px; font-size: .83rem; line-height: 1.6; }
+  footer.colophon > p:first-of-type { letter-spacing: .18em; text-indent: .18em; font-size: .92rem; line-height: 1.6; }
+  .toast {
+    left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(12px); max-width: none; width: auto;
+    padding: 12px 16px; border-radius: 12px; font-size: .92rem; line-height: 1.5;
+  }
+  .toast.show { transform: translateY(0); }
+
+  /* 网格在小屏单列时间距更紧凑 */
+  .grid-2, .grid-3 { gap: 0; }
+  .grid-2 .field, .grid-3 .field { margin-bottom: 16px; }
+
+  /* 防止长词/长链接撑破 */
+  .entry p.e-body, .m-body, .sum-content, .epitaph-text, .review-text p { overflow-wrap: anywhere; }
+}
+
+/* 超小屏（≤380px）：再收一点，避免拥挤 */
+@media (max-width: 380px) {
+  .wrap { padding-left: 13px; padding-right: 13px; }
+  .sync-status { display: none; }
+  .mood-row button { flex-basis: calc(50% - 4px); }
+  .style-row button { font-size: .92rem; }
+  .epitaph-paper { padding: 24px 16px 20px; }
+  h2.sec-title { font-size: 1.42rem; }
+}
+
+/* 横屏矮高度：菜单与纸面不被顶栏遮挡 */
+@media (max-width: 768px) and (max-height: 500px) {
+  .menu-drawer { max-height: calc(100dvh - 64px); }
+  main { padding-top: 12px; }
+}
+</style>
+</head>
+<body class="landing-mode">
+<div class="topbar">
+<button class="brand" id="brand-home" aria-label="墓志铭 · 回到写日记"><span data-i18n="brand">墓志铭</span></button>
+<div class="topbar-right">
+<div class="lang-switch" role="group" aria-label="Language / 语言">
+<button type="button" data-setlang="zh" aria-pressed="true">中文</button>
+<button type="button" data-setlang="en" aria-pressed="false">English</button>
+</div>
+<span class="sync-status" id="sync-status" role="status"><span class="sync-dot" id="sync-dot"></span><span id="sync-text">正在连接…</span></span>
+<button class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu-drawer" aria-label="打开菜单">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+</button>
+<div class="menu-drawer" id="menu-drawer" hidden role="menu" aria-label="功能菜单">
+<button role="menuitem" id="tab-summaries" data-panel="panel-summaries" data-i18n="menu_summaries">摘要</button>
+<button role="menuitem" id="tab-settings" data-panel="panel-settings" data-i18n="menu_settings">托付设置</button>
+<button role="menuitem" id="tab-profile" data-panel="panel-profile" data-i18n="menu_profile">个人中心</button>
+<button role="menuitem" id="tab-sim" data-panel="panel-sim" hidden style="display:none;" data-i18n="menu_sim">模拟时间</button>
+<button role="menuitem" id="tab-epitaph" data-panel="panel-epitaph" data-i18n="menu_epitaph">墓志铭</button>
+<button role="menuitem" id="tab-timeline" data-panel="panel-timeline" data-i18n="menu_timeline">时间线</button>
+<button role="menuitem" id="btn-load-samples" hidden style="display:none;" data-i18n="menu_samples">载入示例日记试玩</button>
+<div class="menu-foot">
+<span class="menu-email" id="menu-email"></span>
+<button role="menuitem" id="btn-logout" data-i18n="menu_logout">退出登录</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<main>
+<!-- ================= 对外介绍页（未登录先看到） ================= -->
+<section class="panel active" id="panel-landing" aria-label="介绍">
+<div class="landing-wrap">
+<div class="landing-top">
+<span class="landing-brand" data-i18n="brand">墓志铭</span>
+<span class="lang-switch" role="group" aria-label="Language / 语言">
+<button type="button" data-setlang="zh" aria-pressed="true">中文</button>
+<button type="button" data-setlang="en" aria-pressed="false">English</button>
+</span>
+</div>
+
+<div class="landing-hero">
+<h1 data-i18n-html="landing_hero_title">每天写一点，<br />最后成一生。</h1>
+<p class="hero-sub" data-i18n="landing_hero_sub">墓志铭是一个安静的日记本：你每天写下今天发生的事，日子久了，AI 只从你亲手写下的文字里，提炼出属于你的一段墓志铭和一篇人生回顾——不编造，只回望。</p>
+<div class="landing-cta">
+<button type="button" class="btn seal" id="btn-landing-start" data-i18n="landing_cta_start">开始使用</button>
+<button type="button" class="btn ghost" id="btn-landing-login" data-i18n="landing_cta_login">已有账号，登录</button>
+</div>
+<p class="landing-cta-note" data-i18n="landing_cta_note">用邮箱注册即可开始，第一篇日记现在就能写。</p>
+</div>
+
+<div class="landing-sec">
+<h2 data-i18n="landing_what_title">它是什么</h2>
+<p data-i18n="landing_what_p1">人这一生，大多是普通日子：上班、吃饭、见人、想事情。墓志铭做的事很简单——帮你把这些日子一天天留下来，再在你需要的时候，把它们读一遍，写成最后的话。</p>
+<p data-i18n="landing_what_p2">它只从你写下的文字里提炼，没有写过的事不会出现。写得越真实，最后那段话就越像你。</p>
+</div>
+
+<div class="landing-sec">
+<h2 data-i18n="landing_how_title">怎么用</h2>
+<ol class="landing-steps">
+<li><span class="step-num" aria-hidden="true">1</span><div><h3 data-i18n="landing_s1_t">写日记</h3><p data-i18n="landing_s1_b">一天一篇，标题、心情、正文，想到哪写到哪，不用讲究文笔。</p></div></li>
+<li><span class="step-num" aria-hidden="true">2</span><div><h3 data-i18n="landing_s2_t">自动整理成摘要</h3><p data-i18n="landing_s2_b">日记会按周、月、年自动压成分层摘要，日子再多，也能一层层读回来。</p></div></li>
+<li><span class="step-num" aria-hidden="true">3</span><div><h3 data-i18n="landing_s3_t">生成墓志铭与人生回顾</h3><p data-i18n="landing_s3_b">攒够一些日子后，一键生成刻在碑上的几句话，或把一生从头讲一遍的长文，风格可选庄重、温情或简洁。</p></div></li>
+<li><span class="step-num" aria-hidden="true">4</span><div><h3 data-i18n="landing_s4_t">提前托付</h3><p data-i18n="landing_s4_b">在托付设置里留一个收件人。若有一天你长久没有回来，系统会先发信确认，始终无回音，才把墓志铭寄给那个人。</p></div></li>
+</ol>
+</div>
+
+<div class="landing-sec">
+<p class="landing-sample-label" data-i18n="landing_sample_label">示例 · 一段墓志铭会是什么样</p>
+<div class="epitaph-paper">
+<p class="epitaph-text" data-i18n="landing_sample_text">他这一生，爱过具体的人，做过具体的事。
+高兴时笑，难过时写下来。
+如今山还是山，水还是水，
+而他的日子，一天也没有丢。</p>
+</div>
+<p class="landing-sample-note" data-i18n="landing_sample_note">这是虚构示例，帮你有个印象；你自己的那一段，只会来自你亲手写下的日记。</p>
+</div>
+
+<div class="landing-bottom">
+<h2 data-i18n="landing_bottom_title">从今天开始记</h2>
+<p data-i18n="landing_bottom_sub">第一篇不用写长。把今天写下来，就是一生的开头。</p>
+<div class="landing-cta">
+<button type="button" class="btn seal" id="btn-landing-start-2" data-i18n="landing_cta_start">开始使用</button>
+</div>
+</div>
+
+<p class="landing-foot serif" data-i18n="footer_line1">生 者 为 过 客 · 字 者 为 留 痕</p>
+</div>
+</section>
+
+<!-- ================= 登录 / 注册 ================= -->
+<section class="panel" id="panel-auth" aria-label="登录">
+<div class="auth-wrap">
+<button type="button" class="auth-back" id="btn-auth-back" data-i18n="auth_back">← 回到介绍</button>
+<div class="lang-row"><span class="lang-switch" role="group" aria-label="Language / 语言">
+<button type="button" data-setlang="zh" aria-pressed="true">中文</button>
+<button type="button" data-setlang="en" aria-pressed="false">English</button>
+</span></div>
+<h2 class="sec-title" id="auth-title">登录</h2>
+<p class="sec-sub" data-i18n="auth_sub">你的日记按账号保存在后端，换设备、清缓存都不会丢。登录后就能接着写。</p>
+<form class="card" id="auth-form">
+<div class="field">
+<label class="flabel" for="auth-email" data-i18n="label_email">邮箱</label>
+<input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" required />
+</div>
+<div class="field" id="auth-code-field" hidden>
+<label class="flabel" for="auth-code" data-i18n="label_code">邮箱验证码</label>
+<div class="code-row">
+<input type="text" id="auth-code" data-i18n-ph="ph_code" placeholder="6 位数字" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+<button type="button" class="btn ghost" id="btn-send-code" data-i18n="btn_send_code">发送验证码</button>
+</div>
+<p class="hint" data-i18n="hint_code">先点「发送验证码」，把邮箱收到的 6 位数字填在这里。</p>
+</div>
+<div class="field">
+<label class="flabel" for="auth-password" id="auth-password-label">密码</label>
+<input type="password" id="auth-password" data-i18n-ph="ph_pw8" placeholder="至少 8 位" autocomplete="current-password" required />
+<div class="pw-meter" id="pw-meter" hidden>
+<div class="pw-meter-track"><div class="pw-meter-fill" id="pw-meter-fill"></div></div>
+<span class="pw-meter-label" id="pw-meter-label"></span>
+</div>
+<p class="hint" id="pw-weak-hint" hidden data-i18n="hint_pw_weak">密码太弱了，加点长度、大小写、数字或符号</p>
+<p class="hint" data-i18n="hint_pw8">密码不少于 8 位。</p>
+</div>
+<div class="field" id="auth-confirm-field" hidden>
+<label class="flabel" for="auth-confirm-password" id="auth-confirm-label">确认密码</label>
+<input type="password" id="auth-confirm-password" data-i18n-ph="ph_pw_again" placeholder="再输入一次密码" autocomplete="new-password" />
+</div>
+<div class="auth-error" id="auth-error" role="alert" hidden></div>
+<button type="submit" class="btn seal auth-submit" id="auth-submit">登录</button>
+<p class="auth-switch"><span id="auth-switch-text">还没有账号？</span><button type="button" class="auth-toggle" id="auth-toggle">注册新账号</button></p>
+<p class="auth-switch" id="auth-forgot-row" style="margin-top:6px;"><button type="button" class="auth-toggle" id="auth-forgot" data-i18n="auth_forgot_q">忘记密码？</button></p>
+</form>
+</div>
+</section>
+
+<!-- ================= 日记 ================= -->
+<section class="panel" id="panel-diary" aria-label="日记">
+<p class="quiet-caption" data-i18n="diary_caption">每日记下今天 · 一生自有回响</p>
+<p class="sec-sub" data-i18n="diary_sub">把今天写下来。一天一篇，攒着攒着，就是一生。</p>
+
+<form class="writer" id="diary-form">
+<div class="w-dateline">
+<input type="date" id="f-date" required aria-label="日期" />
+</div>
+<input type="text" class="w-title" id="f-title" data-i18n-ph="ph_title" placeholder="给今天起个名字" maxlength="40" required aria-label="标题" />
+<div class="mood-row" id="mood-row" role="group" aria-label="选择心情"></div>
+<textarea class="w-body" id="f-body" data-i18n-ph="ph_body" placeholder="今天发生了什么？见了谁，做了什么，心里怎么想的——想到哪写到哪。" required aria-label="正文"></textarea>
+<p class="hint" data-i18n="diary_hint">墓志铭只会从你写下的文字里提炼，不会凭空编造没有发生过的事。写得越真实，最后那段话就越像你。</p>
+<div class="btn-row w-actions">
+<button type="submit" class="btn seal" id="btn-save-entry" data-i18n="btn_save_entry">记下这一天</button>
+<button type="button" class="btn ghost" id="btn-cancel-edit" style="display:none;" data-i18n="btn_cancel_edit">取消修改</button>
+</div>
+</form>
+
+<p class="stats-line" id="stats-line" aria-label="记录概览"></p>
+</section>
+
+<!-- ================= 时间线 ================= -->
+<section class="panel" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+<h2 class="sec-title" data-i18n="tl_title">时间线</h2>
+<p class="sec-sub" data-i18n="tl_sub">你写下的每一天都在这里，按日期倒序排。点任意一篇的「修改」可以回去改，点「删除」可以删掉。</p>
+
+<div class="notice" id="sample-notice" hidden style="display:none;">
+<span data-i18n="sample_notice">已载入示例日记，仅供试玩——里面写的是虚构的平常日子。你可以接着试生成墓志铭，也可以清空后写自己的。</span>
+<button class="btn ghost small" id="btn-clear-samples" style="margin-left:8px;" data-i18n="btn_clear_samples">清空示例</button>
+</div>
+
+<div class="tl-tools">
+<div class="tl-search">
+<label class="flabel" for="tl-search" data-i18n="label_search">搜索日记</label>
+<input type="search" id="tl-search" data-i18n-ph="ph_search" placeholder="输入关键词，筛选标题或正文" autocomplete="off" />
+</div>
+<div class="tl-jump-wrap">
+<label class="flabel" for="tl-jump" data-i18n="label_jump">按月份跳转</label>
+<select id="tl-jump" aria-label="选择月份，跳到那个月的日记">
+<option value="">选择月份…</option>
+</select>
+</div>
+</div>
+<p class="tl-status" id="tl-status" aria-live="polite"></p>
+
+<div id="timeline-box"></div>
+</section>
+
+<!-- ================= 摘要 ================= -->
+<section class="panel" id="panel-summaries" role="tabpanel" aria-labelledby="tab-summaries">
+<h2 class="sec-title" data-i18n="sum_title">分层摘要</h2>
+<p class="sec-sub" data-i18n="sum_sub">日记按周、月、年逐层压缩：每周的日记压成一篇周记，每月的周记压成月记，每年的月记压成一篇年记。摘要由系统每周、每月自动生成，不用你操心；生成墓志铭和人生回顾时，AI 只读这些摘要和少数重要日记，不必再啃全部原文。</p>
+
+<p class="stats-line" id="sum-stats-line" style="margin:0 0 20px;" aria-label="摘要概览"></p>
+
+<div class="btn-row" style="margin-bottom:20px;">
+<button class="btn ghost" id="btn-refresh-summaries" data-i18n="btn_refresh_sum">刷新摘要</button>
+</div>
+
+<div id="summaries-box">
+<div class="empty"><div class="big">正在加载摘要…</div>正在从后端读取摘要树。</div>
+</div>
+</section>
+
+<!-- ================= 托付设置 ================= -->
+<section class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
+<h2 class="sec-title" data-i18n="set_title">托付设置</h2>
+<p class="sec-sub" data-i18n="set_sub">留下一个能找到你的邮箱，再留一个将来替你收信的人。若有一天你长久没有回来，系统会先写信问你；始终没有回音，才会把墓志铭寄出。</p>
+
+<form class="card" id="settings-form">
+<div class="grid-2">
+<div class="field">
+<label class="flabel" for="s-name" data-i18n="label_name">姓名（用于墓志铭落款）</label>
+<input type="text" id="s-name" data-i18n-ph="ph_name" placeholder="如：陈小满" maxlength="20" />
+</div>
+<div class="field">
+<label class="flabel" for="s-birth" data-i18n="label_birth">出生年份（选填）</label>
+<input type="number" id="s-birth" data-i18n-ph="ph_birth" placeholder="如：1962" min="1900" max="2100" />
+</div>
+</div>
+<div class="field">
+<label class="flabel" for="s-email" data-i18n="label_your_email">你的邮箱（接收提醒）</label>
+<input type="email" id="s-email" placeholder="you@example.com" />
+<p class="hint" data-i18n="hint_your_email">长期未使用时，提醒信会发到这里。只要回复任意内容，就算报了平安，计时重新开始。</p>
+</div>
+<div class="field">
+<label class="flabel" for="s-recipient" data-i18n="label_recipient">预定收件邮箱（最终接收墓志铭）</label>
+<input type="email" id="s-recipient" placeholder="family@example.com" />
+<p class="hint" data-i18n="hint_recipient">通常是家人或最信任的朋友。确认你已无回音后，生成的墓志铭只会发到这个邮箱。</p>
+</div>
+
+<h3 class="block-title" style="margin-top:26px;" data-i18n="set_reminder_title">提醒规则（阶梯式）</h3>
+<div class="grid-3">
+<div class="field">
+<label class="flabel" for="s-d1" data-i18n="label_d1">第一次提醒（天）</label>
+<input type="number" id="s-d1" value="30" min="1" max="365" />
+</div>
+<div class="field">
+<label class="flabel" for="s-d2" data-i18n="label_d2">第二次提醒（天）</label>
+<input type="number" id="s-d2" value="37" min="1" max="365" />
+</div>
+<div class="field">
+<label class="flabel" for="s-d3" data-i18n="label_d3">最后确认（天）</label>
+<input type="number" id="s-d3" value="44" min="1" max="365" />
+</div>
+</div>
+<p class="hint" data-i18n="hint_reminder">三封信依次发出，任何一封得到回复都会停下。出远门、住院、换手机都可能断联——多问两次，才不容易误触发。</p>
+<div class="btn-row" style="margin-top:18px;">
+<button type="submit" class="btn" data-i18n="btn_save_settings">保存设置</button>
+<span class="hint" id="settings-saved" style="margin:0;"></span>
+</div>
+</form>
+</section>
+
+<!-- ================= 个人中心 ================= -->
+<section class="panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
+<h2 class="sec-title" data-i18n="profile_title">个人中心</h2>
+<p class="sec-sub" data-i18n="profile_sub">这里是你的账号信息。邮箱是登录账号，不能在这里修改。</p>
+
+<div class="card">
+<div class="field">
+<label class="flabel" for="profile-email" data-i18n="label_login_email">登录邮箱</label>
+<input type="email" id="profile-email" class="profile-email-input" readonly aria-readonly="true" autocomplete="email" />
+<p class="hint" data-i18n="hint_login_email">这是你当前登录的账号邮箱。</p>
+</div>
+</div>
+
+<h3 class="block-title" data-i18n="profile_pw_title">设置密码</h3>
+<form class="card" id="change-pw-form" novalidate>
+<div class="field">
+<label class="flabel" for="cp-current" data-i18n="label_current_pw">当前密码</label>
+<input type="password" id="cp-current" data-i18n-ph="ph_current_pw" placeholder="输入当前密码" autocomplete="current-password" />
+</div>
+<div class="field">
+<label class="flabel" for="cp-new" data-i18n="label_new_pw">新密码</label>
+<input type="password" id="cp-new" data-i18n-ph="ph_pw8" placeholder="至少 8 位" autocomplete="new-password" />
+<div class="pw-meter" id="profile-pw-meter" hidden>
+<div class="pw-meter-track"><div class="pw-meter-fill" id="profile-pw-meter-fill"></div></div>
+<span class="pw-meter-label" id="profile-pw-meter-label"></span>
+</div>
+<p class="hint" id="profile-pw-weak-hint" hidden data-i18n="hint_pw_weak">密码太弱了，加点长度、大小写、数字或符号</p>
+<p class="hint" data-i18n="hint_new_pw">新密码不少于 8 位，强度需达到中等以上。</p>
+</div>
+<div class="field">
+<label class="flabel" for="cp-confirm" data-i18n="label_confirm_new_pw">确认新密码</label>
+<input type="password" id="cp-confirm" data-i18n-ph="ph_new_pw_again" placeholder="再输入一次新密码" autocomplete="new-password" />
+</div>
+<div class="profile-error" id="profile-pw-error" role="alert" hidden></div>
+<div class="btn-row">
+<button type="submit" class="btn seal" id="btn-change-pw" data-i18n="btn_change_pw">修改密码</button>
+</div>
+</form>
+</section>
+
+<!-- ================= 模拟时间 ================= -->
+<section class="panel" id="panel-sim" role="tabpanel" aria-labelledby="tab-sim" hidden style="display:none;">
+<h2 class="sec-title" data-i18n="sim_title">模拟时间</h2>
+<p class="sec-sub" data-i18n="sim_sub">不用真的等 44 天。在这里快进时间，完整看一遍：长久未使用 → 阶梯提醒 → 无回复自动生成 → 寄到预定邮箱。正式版中，写日记、打开软件、回复任意一封提醒信，都会让计时清零。</p>
+
+<div class="card sim-clock">
+<div class="days"><span id="sim-days">0</span><small data-i18n="sim_days_unit">天未使用</small></div>
+<div class="sim-date" id="sim-date"></div>
+<div><span class="sim-status" id="sim-status">一切如常</span></div>
+
+<div class="ladder" aria-hidden="true">
+<div class="ladder-track">
+<div class="ladder-fill" id="ladder-fill"></div>
+<div class="ladder-node" id="node-1"><div class="nlabel">第 <b id="node-d1">30</b> 天</div><div class="dotn"></div></div>
+<div class="ladder-node" id="node-2"><div class="nlabel">第 <b id="node-d2">37</b> 天</div><div class="dotn"></div></div>
+<div class="ladder-node" id="node-3"><div class="nlabel">第 <b id="node-d3">44</b> 天</div><div class="dotn"></div></div>
+</div>
+<div class="ladder-scale"><span data-i18n="sim_last_use">上次使用</span><span data-i18n="sim_auto_send">自动生成并寄出</span></div>
+<p class="ladder-legend" id="ladder-legend">第 <span id="legend-d1">30</span> 天发第一封提醒 · 第 <span id="legend-d2">37</span> 天发第二封 · 第 <span id="legend-d3">44</span> 天最后确认 · 此后仍无回复，自动生成并寄出</p>
+</div>
+
+<div class="btn-row" style="justify-content:center; margin-top:20px;">
+<button class="btn ghost" id="btn-plus1" data-i18n="btn_plus1">+1 天</button>
+<button class="btn ghost" id="btn-plus7" data-i18n="btn_plus7">+7 天</button>
+<button class="btn" id="btn-next-node" data-i18n="btn_next_node">快进到下一节点</button>
+<button class="btn seal" id="btn-reply" disabled data-i18n="btn_reply">回复邮件 · 我还在</button>
+<button class="btn ghost" id="btn-sim-reset" data-i18n="btn_sim_reset">重置模拟</button>
+</div>
+<p class="hint" style="margin-top:14px;" data-i18n="sim_hint">「我还在」模拟你回复任意一封提醒信：计时清零，流程终止。下面是模拟邮箱，提醒信会实时出现在这里；每封信下方会标注真实邮件的发送结果，没发出去的可以直接点「重新发送」。</p>
+</div>
+
+<h3 class="block-title" data-i18n="sim_mailbox">模拟邮箱</h3>
+<div id="mailbox">
+<div class="empty"><div class="big">暂无邮件</div>快进时间，看看第一封提醒信什么时候到。</div>
+</div>
+</section>
+
+<!-- ================= 墓志铭 ================= -->
+<section class="panel" id="panel-epitaph" role="tabpanel" aria-labelledby="tab-epitaph">
+<h2 class="sec-title" data-i18n="epi_title">一键生成墓志铭</h2>
+<p class="sec-sub" data-i18n="epi_sub">生成时只把姓名与风格发给 AI，后端从年记、月记、周记和重要日记里取材来写（DeepSeek-V4-Flash），不再发送全部日记原文。后端不可用时，才退回把全部日记发过去的老办法。</p>
+
+<div class="price-card">
+<div class="price">¥1<small data-i18n="per_time"> / 次</small></div>
+<p data-i18n-html="epi_price_note">正式版每次生成收费 1 元，一次付清，无订阅、无续费。<br />本页是原型演示，不做真实支付，生成免费试用。</p>
+</div>
+
+<h3 class="block-title" style="margin-top:6px;" data-i18n="epi_short_title">一、简短墓志铭</h3>
+<p class="hint" style="margin:-4px 0 16px;" data-i18n="epi_short_hint">刻在碑上的几句话。选一种风格，AI 读完日记后凝练成文。</p>
+
+<div class="style-row" role="group" aria-label="选择风格">
+<button data-style="solemn" aria-pressed="true" data-i18n="style_solemn">庄重</button>
+<button data-style="warm" aria-pressed="false" data-i18n="style_warm">温情</button>
+<button data-style="brief" aria-pressed="false" data-i18n="style_brief">简洁</button>
+</div>
+
+<div class="btn-row" style="margin-bottom:20px;">
+<button class="btn seal" id="btn-generate" data-i18n="btn_generate">生成墓志铭</button>
+<button class="btn ghost" id="btn-copy" disabled data-i18n="btn_copy">复制全文</button>
+</div>
+
+<div id="epitaph-box">
+<div class="empty">
+<div class="big">碑还空着</div>
+先写几篇日记，再回来点「生成墓志铭」。<br />没有日记，就没有一生可写——它不会替你编。
+</div>
+</div>
+
+<h3 class="block-title" style="margin-top:40px;" data-i18n="review_title">二、人生回顾</h3>
+<p class="hint" style="margin:-4px 0 16px;" data-i18n="review_hint">另一种写法：不是碑上的几句话，而是把一生从头到尾讲一遍——经历、转折、心境，连同对这一生的评价，写得很长、很细。只能在这里手动生成，模拟时间的自动流程不会动它。</p>
+
+<div class="btn-row" style="margin-bottom:20px;">
+<button class="btn seal" id="btn-review" data-i18n="btn_review">生成人生回顾</button>
+<button class="btn ghost" id="btn-copy-review" disabled data-i18n="btn_copy">复制全文</button>
+<span class="hint" id="review-count" style="margin:0;"></span>
+</div>
+
+<div id="review-box">
+<div class="empty">
+<div class="big">还没有人生回顾</div>
+写下足够多的日记后，点「生成人生回顾」，AI 会把这一生慢慢讲给你听。
+</div>
+</div>
+</section>
+</main>
+
+<footer class="colophon">
+<p class="serif" data-i18n="footer_line1">生 者 为 过 客 · 字 者 为 留 痕</p>
+<p data-i18n="footer_line2">墓志铭 · 网页版原型 —— 每天写一点，最后成一生。</p>
+</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------------- 语言 / Language (i18n) ---------------- */
+var LANG_KEY = "muzhiming_lang";
+function detectInitialLang() {
+try {
+var saved = localStorage.getItem(LANG_KEY);
+if (saved === "zh" || saved === "en") return saved;
+} catch (e) { /* 忽略 */ }
+var nav = String((navigator.language || navigator.userLanguage || "en")).toLowerCase();
+if (nav.indexOf("zh") === 0) return "zh";
+return "en";
+}
+var LANG = detectInitialLang();
+function _t(zh, en) { return LANG === "en" ? en : zh; }
+var MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MONTHS_EN_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MOOD_EN = { "平静": "Calm", "喜悦": "Joyful", "感恩": "Grateful", "思念": "Missing someone", "疲惫": "Tired", "低落": "Low" };
+function moodLabel(m) { return LANG === "en" ? (MOOD_EN[m] || m) : m; }
+var I18N = {
+brand: ["墓志铭", "Epitaph"],
+landing_hero_title: ["每天写一点，<br />最后成一生。", "Write a little each day,<br />and it becomes a lifetime."],
+landing_hero_sub: ["墓志铭是一个安静的日记本：你每天写下今天发生的事，日子久了，AI 只从你亲手写下的文字里，提炼出属于你的一段墓志铭和一篇人生回顾——不编造，只回望。", "Epitaph is a quiet diary: you write down each day as it happens, and over time the AI draws only on the words you wrote yourself to distill your epitaph and a review of your life — nothing invented, only remembered."],
+landing_cta_start: ["开始使用", "Get started"],
+landing_cta_login: ["已有账号，登录", "I have an account — log in"],
+landing_cta_note: ["用邮箱注册即可开始，第一篇日记现在就能写。", "Sign up with your email and write your first entry today."],
+landing_what_title: ["它是什么", "What it is"],
+landing_what_p1: ["人这一生，大多是普通日子：上班、吃饭、见人、想事情。墓志铭做的事很简单——帮你把这些日子一天天留下来，再在你需要的时候，把它们读一遍，写成最后的话。", "Most of a life is ordinary days: work, meals, people, passing thoughts. Epitaph does one simple thing — it keeps those days, one by one, and when the time comes, reads them back and writes the final words from them."],
+landing_what_p2: ["它只从你写下的文字里提炼，没有写过的事不会出现。写得越真实，最后那段话就越像你。", "It draws only on what you have written; anything you never wrote down will not appear. The more truthfully you write, the more the final words will sound like you."],
+landing_how_title: ["怎么用", "How it works"],
+landing_s1_t: ["写日记", "Write your diary"],
+landing_s1_b: ["一天一篇，标题、心情、正文，想到哪写到哪，不用讲究文笔。", "One entry a day — a title, a mood, and whatever happened. No need to write beautifully."],
+landing_s2_t: ["自动整理成摘要", "Summaries build themselves"],
+landing_s2_b: ["日记会按周、月、年自动压成分层摘要，日子再多，也能一层层读回来。", "Entries are automatically condensed into weekly, monthly and yearly summaries, so even a long life can be read back layer by layer."],
+landing_s3_t: ["生成墓志铭与人生回顾", "Generate your epitaph & life review"],
+landing_s3_b: ["攒够一些日子后，一键生成刻在碑上的几句话，或把一生从头讲一遍的长文，风格可选庄重、温情或简洁。", "Once you have written enough days, generate the few lines for a stone — solemn, warm or brief — or a long life review that tells your story from the beginning."],
+landing_s4_t: ["提前托付", "Leave it in trusted hands"],
+landing_s4_b: ["在托付设置里留一个收件人。若有一天你长久没有回来，系统会先发信确认，始终无回音，才把墓志铭寄给那个人。", "Name a recipient in Entrust Settings. If one day you are gone for a long time, the system writes to check on you first — only with no reply at all is your epitaph sent to that person."],
+landing_sample_label: ["示例 · 一段墓志铭会是什么样", "Sample · What an epitaph looks like"],
+landing_sample_text: ["他这一生，爱过具体的人，做过具体的事。\n高兴时笑，难过时写下来。\n如今山还是山，水还是水，\n而他的日子，一天也没有丢。", "He loved real people and did real things.\nHe laughed when he was glad, and wrote it down when he was not.\nThe mountains are still mountains, the water still water —\nand not a single one of his days was lost."],
+landing_sample_note: ["这是虚构示例，帮你有个印象；你自己的那一段，只会来自你亲手写下的日记。", "This sample is fictional, just to give you the idea. Your own epitaph will come only from the diary you write yourself."],
+landing_bottom_title: ["从今天开始记", "Start with today"],
+landing_bottom_sub: ["第一篇不用写长。把今天写下来，就是一生的开头。", "Your first entry doesn't need to be long. Write down today, and a lifetime has begun."],
+auth_back: ["← 回到介绍", "← Back to introduction"],
+menu_language: ["语言 / Language", "Language / 语言"],
+menu_summaries: ["摘要", "Summaries"],
+menu_settings: ["托付设置", "Entrust Settings"],
+menu_profile: ["个人中心", "Profile"],
+menu_sim: ["模拟时间", "Simulate Time"],
+menu_epitaph: ["墓志铭", "Epitaph"],
+menu_timeline: ["时间线", "Timeline"],
+menu_samples: ["载入示例日记试玩", "Load sample entries"],
+menu_logout: ["退出登录", "Log out"],
+auth_sub: ["你的日记按账号保存在后端，换设备、清缓存都不会丢。登录后就能接着写。", "Your diary is saved to your account on the server, so switching devices or clearing your cache won't lose it. Log in and keep writing."],
+label_email: ["邮箱", "Email"],
+label_code: ["邮箱验证码", "Email verification code"],
+ph_code: ["6 位数字", "6-digit code"],
+btn_send_code: ["发送验证码", "Send code"],
+hint_code: ["先点「发送验证码」，把邮箱收到的 6 位数字填在这里。", "Tap \u201CSend code\u201D first, then enter the 6-digit code from your email here."],
+ph_pw8: ["至少 8 位", "At least 8 characters"],
+hint_pw_weak: ["密码太弱了，加点长度、大小写、数字或符号", "Password is too weak — add length, upper/lowercase letters, numbers or symbols"],
+hint_pw8: ["密码不少于 8 位。", "Password must be at least 8 characters."],
+ph_pw_again: ["再输入一次密码", "Enter your password again"],
+auth_forgot_q: ["忘记密码？", "Forgot password?"],
+diary_caption: ["每日记下今天 · 一生自有回响", "Write down today · An echo for a lifetime"],
+diary_sub: ["把今天写下来。一天一篇，攒着攒着，就是一生。", "Write down today. One entry a day, and over time it becomes a lifetime."],
+ph_title: ["给今天起个名字", "Give today a name"],
+ph_body: ["今天发生了什么？见了谁，做了什么，心里怎么想的——想到哪写到哪。", "What happened today? Who did you see, what did you do, what was on your mind — write wherever your thoughts take you."],
+diary_hint: ["墓志铭只会从你写下的文字里提炼，不会凭空编造没有发生过的事。写得越真实，最后那段话就越像你。", "Your epitaph is drawn only from what you write — nothing is made up. The more truthful the entries, the more the final words will sound like you."],
+btn_save_entry: ["记下这一天", "Save this day"],
+btn_cancel_edit: ["取消修改", "Cancel editing"],
+tl_title: ["时间线", "Timeline"],
+tl_sub: ["你写下的每一天都在这里，按日期倒序排。点任意一篇的「修改」可以回去改，点「删除」可以删掉。", "Every day you've written is here, newest first. Tap \u201CEdit\u201D on any entry to change it, or \u201CDelete\u201D to remove it."],
+btn_clear_samples: ["清空示例", "Clear samples"],
+label_search: ["搜索日记", "Search entries"],
+ph_search: ["输入关键词，筛选标题或正文", "Type a keyword to filter titles or text"],
+label_jump: ["按月份跳转", "Jump to month"],
+sample_notice: ["已载入示例日记，仅供试玩——里面写的是虚构的平常日子。你可以接着试生成墓志铭，也可以清空后写自己的。", "Sample entries loaded for trying things out — they describe fictional, ordinary days. Try generating an epitaph, or clear them and write your own."],
+sum_title: ["分层摘要", "Layered Summaries"],
+sum_sub: ["日记按周、月、年逐层压缩：每周的日记压成一篇周记，每月的周记压成月记，每年的月记压成一篇年记。摘要由系统每周、每月自动生成，不用你操心；生成墓志铭和人生回顾时，AI 只读这些摘要和少数重要日记，不必再啃全部原文。", "Entries are condensed layer by layer — each week into a weekly note, each month's weeks into a monthly note, each year's months into a yearly note. Summaries are generated automatically every week and month. When writing your epitaph or life review, the AI reads only these summaries and a few key entries, not every original."],
+btn_refresh_sum: ["刷新摘要", "Refresh summaries"],
+set_title: ["托付设置", "Entrust Settings"],
+set_sub: ["留下一个能找到你的邮箱，再留一个将来替你收信的人。若有一天你长久没有回来，系统会先写信问你；始终没有回音，才会把墓志铭寄出。", "Leave an email where you can be reached, and one person who will receive mail for you one day. If you are gone for a long time, the system writes to check on you first — only if there is never a reply will your epitaph be sent."],
+label_name: ["姓名（用于墓志铭落款）", "Name (signed on the epitaph)"],
+ph_name: ["如：陈小满", "e.g. Alex Chen"],
+label_birth: ["出生年份（选填）", "Birth year (optional)"],
+ph_birth: ["如：1962", "e.g. 1962"],
+label_your_email: ["你的邮箱（接收提醒）", "Your email (for reminders)"],
+hint_your_email: ["长期未使用时，提醒信会发到这里。只要回复任意内容，就算报了平安，计时重新开始。", "Reminder emails are sent here after long inactivity. Reply with anything to confirm you're well, and the timer restarts."],
+label_recipient: ["预定收件邮箱（最终接收墓志铭）", "Recipient email (finally receives the epitaph)"],
+hint_recipient: ["通常是家人或最信任的朋友。确认你已无回音后，生成的墓志铭只会发到这个邮箱。", "Usually a family member or your most trusted friend. Once it's confirmed there's no reply from you, the epitaph is sent only to this address."],
+set_reminder_title: ["提醒规则（阶梯式）", "Reminder rules (step by step)"],
+label_d1: ["第一次提醒（天）", "First reminder (days)"],
+label_d2: ["第二次提醒（天）", "Second reminder (days)"],
+label_d3: ["最后确认（天）", "Final confirmation (days)"],
+hint_reminder: ["三封信依次发出，任何一封得到回复都会停下。出远门、住院、换手机都可能断联——多问两次，才不容易误触发。", "Three letters are sent in turn; a reply to any of them stops the process. Travel, hospital stays or a new phone can all cut contact — asking more than once helps avoid a false trigger."],
+btn_save_settings: ["保存设置", "Save settings"],
+profile_title: ["个人中心", "Profile"],
+profile_sub: ["这里是你的账号信息。邮箱是登录账号，不能在这里修改。", "Your account details live here. Your email is your login and can't be changed here."],
+label_login_email: ["登录邮箱", "Login email"],
+hint_login_email: ["这是你当前登录的账号邮箱。", "This is the email of the account you're logged in with."],
+profile_pw_title: ["设置密码", "Change password"],
+label_current_pw: ["当前密码", "Current password"],
+ph_current_pw: ["输入当前密码", "Enter your current password"],
+label_new_pw: ["新密码", "New password"],
+hint_new_pw: ["新密码不少于 8 位，强度需达到中等以上。", "New password must be at least 8 characters and of medium strength or better."],
+label_confirm_new_pw: ["确认新密码", "Confirm new password"],
+ph_new_pw_again: ["再输入一次新密码", "Enter the new password again"],
+btn_change_pw: ["修改密码", "Change password"],
+sim_title: ["模拟时间", "Simulate Time"],
+sim_sub: ["不用真的等 44 天。在这里快进时间，完整看一遍：长久未使用 → 阶梯提醒 → 无回复自动生成 → 寄到预定邮箱。正式版中，写日记、打开软件、回复任意一封提醒信，都会让计时清零。", "No need to actually wait 44 days. Fast-forward time here and watch the whole flow: long inactivity → step-by-step reminders → no reply → automatic generation → sent to your chosen recipient. In the real version, writing an entry, opening the app, or replying to any reminder resets the timer."],
+sim_days_unit: ["天未使用", "days inactive"],
+sim_last_use: ["上次使用", "Last active"],
+sim_auto_send: ["自动生成并寄出", "Auto-generate & send"],
+btn_plus1: ["+1 天", "+1 day"],
+btn_plus7: ["+7 天", "+7 days"],
+btn_next_node: ["快进到下一节点", "Fast-forward to next step"],
+btn_reply: ["回复邮件 · 我还在", "Reply · I'm still here"],
+btn_sim_reset: ["重置模拟", "Reset simulation"],
+sim_hint: ["「我还在」模拟你回复任意一封提醒信：计时清零，流程终止。下面是模拟邮箱，提醒信会实时出现在这里；每封信下方会标注真实邮件的发送结果，没发出去的可以直接点「重新发送」。", "\u201CI'm still here\u201D simulates replying to any reminder: the timer resets and the process stops. Below is the simulated mailbox — reminders appear here in real time, each marked with the real email's delivery result; failed ones can be resent."],
+sim_mailbox: ["模拟邮箱", "Simulated mailbox"],
+epi_title: ["一键生成墓志铭", "Generate Your Epitaph"],
+epi_sub: ["生成时只把姓名与风格发给 AI，后端从年记、月记、周记和重要日记里取材来写（DeepSeek-V4-Flash），不再发送全部日记原文。后端不可用时，才退回把全部日记发过去的老办法。", "Only your name and chosen style are sent to the AI; the server draws on yearly, monthly and weekly summaries plus key entries (DeepSeek-V4-Flash) instead of sending all your diary text. Only if the server is unavailable does it fall back to sending every entry."],
+per_time: [" / 次", " / generation"],
+epi_price_note: ["正式版每次生成收费 1 元，一次付清，无订阅、无续费。<br />本页是原型演示，不做真实支付，生成免费试用。", "In the full version each generation costs ¥1 — one payment, no subscription, no renewal.<br />This page is a prototype demo: no real payment, generation is free to try."],
+epi_short_title: ["一、简短墓志铭", "I. Short Epitaph"],
+epi_short_hint: ["刻在碑上的几句话。选一种风格，AI 读完日记后凝练成文。", "A few lines to carve on a stone. Pick a style and the AI distills your entries into them."],
+style_solemn: ["庄重", "Solemn"],
+style_warm: ["温情", "Warm"],
+style_brief: ["简洁", "Brief"],
+btn_generate: ["生成墓志铭", "Generate epitaph"],
+btn_copy: ["复制全文", "Copy full text"],
+review_title: ["二、人生回顾", "II. Life Review"],
+review_hint: ["另一种写法：不是碑上的几句话，而是把一生从头到尾讲一遍——经历、转折、心境，连同对这一生的评价，写得很长、很细。只能在这里手动生成，模拟时间的自动流程不会动它。", "A different kind of writing: not a few lines on a stone, but a whole life told from beginning to end — experiences, turning points, states of mind, and a judgment of that life — long and detailed. It can only be generated manually here; the simulated automatic flow never touches it."],
+btn_review: ["生成人生回顾", "Generate life review"],
+footer_line1: ["生 者 为 过 客 · 字 者 为 留 痕", "THE LIVING PASS BY · WORDS REMAIN"],
+footer_line2: ["墓志铭 · 网页版原型 —— 每天写一点，最后成一生。", "Epitaph · Web prototype — write a little each day, and it becomes a lifetime."]
+};
+function applyI18n() {
+document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
+document.title = LANG === "en" ? "Epitaph" : "墓志铭";
+document.querySelectorAll("[data-i18n]").forEach(function (el) {
+var pair = I18N[el.getAttribute("data-i18n")];
+if (pair) el.textContent = LANG === "en" ? pair[1] : pair[0];
+});
+document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+var pair = I18N[el.getAttribute("data-i18n-html")];
+if (pair) el.innerHTML = LANG === "en" ? pair[1] : pair[0];
+});
+document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+var pair = I18N[el.getAttribute("data-i18n-ph")];
+if (pair) el.setAttribute("placeholder", LANG === "en" ? pair[1] : pair[0]);
+});
+document.querySelectorAll("[data-setlang]").forEach(function (b) {
+b.setAttribute("aria-pressed", b.getAttribute("data-setlang") === LANG ? "true" : "false");
+});
+var brand = $("brand-home");
+if (brand) brand.setAttribute("aria-label", _t("墓志铭 · 回到写日记", "Epitaph · Back to writing"));
+var menuBtnEl = $("menu-btn");
+if (menuBtnEl) menuBtnEl.setAttribute("aria-label", _t("打开菜单", "Open menu"));
+var drawer = $("menu-drawer");
+if (drawer) drawer.setAttribute("aria-label", _t("功能菜单", "Menu"));
+var fDateEl = $("f-date");
+if (fDateEl) fDateEl.setAttribute("aria-label", _t("日期", "Date"));
+if (typeof moodRow !== "undefined" && moodRow) moodRow.setAttribute("aria-label", _t("选择心情", "Choose a mood"));
+var styleRowEl = document.querySelector(".style-row");
+if (styleRowEl) styleRowEl.setAttribute("aria-label", _t("选择风格", "Choose a style"));
+var tlJumpEl2 = $("tl-jump");
+if (tlJumpEl2) tlJumpEl2.setAttribute("aria-label", _t("选择月份，跳到那个月的日记", "Select a month to jump to its entries"));
+/* 心情按钮文案 */
+if (typeof moodRow !== "undefined" && moodRow) {
+moodRow.querySelectorAll("button").forEach(function (x) { x.textContent = moodLabel(x.dataset.value || x.textContent); });
+}
+var saveBtnEl = $("btn-save-entry");
+if (saveBtnEl && typeof state !== "undefined" && state.editingId != null) saveBtnEl.textContent = _t("保存修改", "Save changes");
+var genBtnEl = $("btn-generate");
+if (genBtnEl && typeof state !== "undefined" && state.generating) genBtnEl.textContent = _t("AI 正在写…", "AI is writing…");
+/* 动态区域重渲染 */
+if (typeof setAuthMode === "function" && document.body.classList.contains("auth-mode")) setAuthMode(authMode);
+if (typeof renderDiary === "function") renderDiary();
+if (typeof renderSummaries === "function" && !state.summariesLoading) renderSummaries();
+if (typeof renderSim === "function") renderSim();
+if (typeof renderEpitaph === "function" && !state.generating) renderEpitaph();
+if (typeof renderReview === "function" && !state.reviewGenerating) renderReview();
+if (typeof setBackendAvailable === "function" && state.backendAvailable !== null) setBackendAvailable(state.backendAvailable);
+if (typeof updatePwMeter === "function") updatePwMeter();
+if (typeof updateProfilePwMeter === "function") updateProfilePwMeter();
+}
+function setLang(lang, save) {
+if (lang !== "zh" && lang !== "en") return;
+LANG = lang;
+if (save) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* 忽略 */ } }
+applyI18n();
+}
+document.querySelectorAll("[data-setlang]").forEach(function (b) {
+b.addEventListener("click", function (ev) {
+ev.stopPropagation();
+setLang(b.getAttribute("data-setlang"), true);
+});
+});
+
+
+/* ---------------- 状态（仅内存，刷新即清空） ---------------- */
+var MOODS = ["平静", "喜悦", "感恩", "思念", "疲惫", "低落"];
+var state = {
+entries: [], // {id, date, title, body, mood, sample}
+editingId: null,
+mood: "平静",
+settings: { name: "", birth: "", email: "", recipient: "", d1: 30, d2: 37, d3: 44},
+style: "solemn",
+epitaph: "", // 当前生成的墓志铭
+epitaphBasis: "",
+epitaphSource: "", // "ai" | "local" | ""
+epitaphModel: "",
+generating: false,
+review: "", // 人生回顾长文
+reviewModel: "",
+reviewBasis: "",
+reviewError: false,
+reviewGenerating: false,
+backendAvailable: null, // null=未确认 true=可用 false=不可用（本页模式）
+entriesLoading: true,
+summaries: [], // {period, key, content, source_count, updated_at}
+summariesLoading: false,
+tlQuery: "", // 时间线关键词搜索（仅内存）
+tlOpen: {}, // 时间线各月份分组的展开状态：{"2026-08": true}
+sim: null
+};
+
+function $(id) { return document.getElementById(id);}
+function todayStr() {
+var d = new Date();
+return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function fmtDate(s) {
+if (!s) return "—";
+var p = s.split("-");
+if (LANG === "en") return MONTHS_EN_SHORT[Number(p[1]) - 1] + " " + Number(p[2]) + ", " + p[0];
+return p[0] + " 年 " + Number(p[1]) + " 月 " + Number(p[2]) + " 日";
+}
+function addDays(dateStr, n) {
+var d = new Date(dateStr + "T00:00:00");
+d.setDate(d.getDate() + n);
+return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function dayDiff(a, b) { // b - a，天
+return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);
+}
+function esc(s) {
+return String(s == null? "": s).replace(/[&<>"']/g, function (c) {
+return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+});
+}
+var toastTimer = null;
+function toast(msg) {
+var t = $("toast");
+t.textContent = msg;
+t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function () { t.classList.remove("show");}, 2600);
+}
+
+/* ---------------- 登录 / 注册 ---------------- */
+var TOKEN_KEY = "muzhiming_token";
+var EMAIL_KEY = "muzhiming_email";
+function getToken() {
+try { return localStorage.getItem(TOKEN_KEY) || "";} catch (e) { return "";}
+}
+function setSession(token, email) {
+try {
+localStorage.setItem(TOKEN_KEY, token);
+localStorage.setItem(EMAIL_KEY, email || "");
+} catch (e) { /* 忽略 */}
+}
+function clearSession() {
+try {
+localStorage.removeItem(TOKEN_KEY);
+localStorage.removeItem(EMAIL_KEY);
+} catch (e) { /* 忽略 */}
+}
+function showAuthError(msg) {
+var box = $("auth-error");
+box.textContent = msg;
+box.hidden = false;
+}
+function hideAuthError() { $("auth-error").hidden = true;}
+function enterLandingMode() {
+document.body.classList.remove("auth-mode");
+document.body.classList.add("landing-mode");
+closeMenu();
+document.querySelectorAll("section.panel").forEach(function (p) { p.classList.toggle("active", p.id === "panel-landing");});
+menuItems.forEach(function (b) { b.classList.remove("current");});
+window.scrollTo({ top: 0 });
+}
+function enterAuthMode(msg) {
+document.body.classList.remove("landing-mode");
+document.body.classList.add("auth-mode");
+closeMenu();
+if (typeof setAuthMode === "function") setAuthMode("login");
+document.querySelectorAll("section.panel").forEach(function (p) { p.classList.toggle("active", p.id === "panel-auth");});
+menuItems.forEach(function (b) { b.classList.remove("current");});
+if (msg) showAuthError(msg); else hideAuthError();
+window.scrollTo({ top: 0 });
+}
+function handleUnauthorized() {
+var wasLoggedIn = !!getToken();
+clearSession();
+enterAuthMode(_t("登录已过期，请重新登录", "Your session has expired. Please log in again."));
+if (wasLoggedIn) toast(_t("请重新登录", "Please log in again"));
+}
+function enterAppMode(email) {
+document.body.classList.remove("auth-mode");
+document.body.classList.remove("landing-mode");
+if (email) {
+$("menu-email").textContent = email;
+$("s-email").value = email;
+state.settings.email = email;
+var pe = $("profile-email");
+if (pe) pe.value = email;
+}
+switchPanel("panel-diary");
+loadEntriesFromBackend();
+loadSummaries();
+loadSettings();
+}
+function checkAuth() {
+var t = getToken();
+if (!t) { enterLandingMode(); return;}
+fetch("/api/me", { headers: { "Authorization": "Bearer " + t } }).then(function (res) {
+if (!res.ok) throw new Error("me " + res.status);
+return res.json();
+}).then(function (data) {
+var email = (data && data.user && data.user.email) || "";
+if (email) setSession(t, email);
+enterAppMode(email || localStorage.getItem(EMAIL_KEY) || "");
+}).catch(function () {
+clearSession();
+enterLandingMode();
+});
+}
+
+var authMode = "login";
+function setAuthMode(mode) {
+authMode = mode;
+var isLogin = mode === "login";
+var isRegister = mode === "register";
+var isForgot = mode === "forgot";
+$("auth-title").textContent = isLogin? _t("登录", "Log in"): isRegister? _t("注册", "Sign up"): _t("找回密码", "Reset password");
+$("auth-submit").textContent = isLogin? _t("登录", "Log in"): isRegister? _t("注册并登录", "Sign up & log in"): _t("重置密码", "Reset password");
+$("auth-switch-text").textContent = isLogin? _t("还没有账号？", "Don't have an account?"): isRegister? _t("已经有账号了？", "Already have an account?"): _t("想起密码了？", "Remembered your password?");
+$("auth-toggle").textContent = isLogin? _t("注册新账号", "Create an account"): _t("直接登录", "Log in");
+$("auth-password").setAttribute("autocomplete", isLogin? "current-password": "new-password");
+$("auth-password-label").textContent = isForgot? _t("新密码", "New password"): _t("密码", "Password");
+$("auth-confirm-label").textContent = isForgot? _t("确认新密码", "Confirm new password"): _t("确认密码", "Confirm password");
+var codeField = $("auth-code-field");
+if (codeField) codeField.hidden = isLogin;
+$("auth-confirm-field").hidden = isLogin;
+$("auth-forgot-row").hidden = !isLogin;
+hideAuthError();
+updatePwMeter();
+}
+/* 密码强度：与后端同一套计分——长度≥8、≥12 各 1 分，含大写、小写、数字、符号各 1 分，共 0–6 分 */
+function passwordScore(pw) {
+var score = 0;
+if (pw.length >= 8) score += 1;
+if (pw.length >= 12) score += 1;
+if (/[A-Z]/.test(pw)) score += 1;
+if (/[a-z]/.test(pw)) score += 1;
+if (/[0-9]/.test(pw)) score += 1;
+if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+return score;
+}
+function updatePwMeter() {
+var pw = $("auth-password").value;
+var meter = $("pw-meter");
+if (!pw) {
+meter.hidden = true;
+$("pw-weak-hint").hidden = true;
+return;
+}
+var score = passwordScore(pw);
+var color, label;
+if (score <= 2) { color = "var(--err)"; label = _t("弱", "Weak");}
+else if (score <= 4) { color = "var(--gold)"; label = _t("中", "Medium");}
+else { color = "var(--ok)"; label = _t("强", "Strong");}
+meter.hidden = false;
+var fill = $("pw-meter-fill");
+fill.style.width = (score / 6 * 100) + "%";
+fill.style.background = color;
+var lab = $("pw-meter-label");
+lab.textContent = _t("密码强度：", "Strength: ") + label;
+lab.style.color = color;
+/* 注册与找回密码时强度为「弱」会被后端拒绝，先在密码框下提醒一句 */
+$("pw-weak-hint").hidden = !(authMode !== "login" && score <= 2);
+}
+$("auth-password").addEventListener("input", updatePwMeter);
+$("auth-toggle").addEventListener("click", function () { setAuthMode(authMode === "login"? "register": "login");});
+$("auth-forgot").addEventListener("click", function () { setAuthMode("forgot");});
+function authErrorMessage(status, data) {
+var err = data && data.error? String(data.error): "";
+if (err.indexOf("bad code") !== -1) return _t("验证码不对或已过期，请重新获取", "The code is incorrect or has expired. Please request a new one.");
+if (err.indexOf("too soon") !== -1) return _t("刚发过，等一会儿再发", "A code was just sent. Please wait a moment.");
+if (err.indexOf("send failed") !== -1) return _t("验证码发送失败，稍后再试", "Failed to send the code. Please try again later.");
+if (err.indexOf("bad email") !== -1) return _t("邮箱格式不正确，请检查后重试。", "That email address doesn't look right. Please check and try again.");
+if (err.indexOf("not registered") !== -1) return _t("这个邮箱还没有注册，请先注册。", "This email isn't registered yet. Please sign up first.");
+if (err.indexOf("do not match") !== -1) return _t("两次输入的密码不一致", "The two passwords don't match.");
+if (err.indexOf("disposable") !== -1) return _t("不支持临时邮箱注册，请用常用邮箱", "Disposable email addresses aren't supported. Please use a regular email.");
+if (err.indexOf("too weak") !== -1) return _t("密码太弱了", "Password is too weak.");
+if (status === 502) return _t("验证码发送失败，稍后再试", "Failed to send the code. Please try again later.");
+if (status === 409 || err === "email exists") return _t("这个邮箱已经注册了，请直接登录。", "This email is already registered. Please log in.");
+if (status === 401) return _t("账号或密码错误，请检查后重试。", "Incorrect email or password. Please check and try again.");
+if (status === 400) {
+if (err.indexOf("password") !== -1) return _t("密码至少需要 8 位。", "Password must be at least 8 characters.");
+return _t("邮箱格式不正确，请检查后重试。", "That email address doesn't look right. Please check and try again.");
+}
+return _t("出错了，请稍后再试。", "Something went wrong. Please try again later.");
+}
+var codeCountdown = 0;
+var codeTimer = null;
+function startCodeCountdown() {
+var btn = $("btn-send-code");
+if (!btn) return;
+codeCountdown = 60;
+btn.disabled = true;
+btn.textContent = LANG === "en" ? ("Resend in " + codeCountdown + "s") : (codeCountdown + "s 后重发");
+if (codeTimer) clearInterval(codeTimer);
+codeTimer = setInterval(function () {
+codeCountdown -= 1;
+if (codeCountdown <= 0) {
+clearInterval(codeTimer);
+codeTimer = null;
+codeCountdown = 0;
+btn.disabled = false;
+btn.textContent = _t("发送验证码", "Send code");
+} else {
+btn.textContent = LANG === "en" ? ("Resend in " + codeCountdown + "s") : (codeCountdown + "s 后重发");
+}
+}, 1000);
+}
+var sendCodeBtn = $("btn-send-code");
+if (sendCodeBtn) {
+sendCodeBtn.addEventListener("click", function () {
+if (codeCountdown > 0) { showAuthError(_t("刚发过，等一会儿再发", "A code was just sent. Please wait a moment.")); return;}
+var email = $("auth-email").value.trim();
+hideAuthError();
+if (!email || email.indexOf("@") === -1) { showAuthError(_t("邮箱格式不正确，请检查后重试。", "That email address doesn't look right. Please check and try again.")); return;}
+sendCodeBtn.disabled = true;
+sendCodeBtn.textContent = _t("正在发送…", "Sending…");
+fetch(authMode === "forgot"? "/api/forgot-password": "/api/send-code", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ email: email })
+}).then(function (res) {
+return res.json().catch(function () { return {};}).then(function (data) { return { status: res.status, data: data };});
+}).then(function (r) {
+if (r.status === 200 && r.data && r.data.ok) {
+toast(_t("验证码已发送，请查收邮箱", "Code sent — please check your inbox."));
+startCodeCountdown();
+} else {
+sendCodeBtn.disabled = false;
+sendCodeBtn.textContent = _t("发送验证码", "Send code");
+if (r.status === 429 || (r.data && String(r.data.error || "").indexOf("too soon") !== -1)) {
+showAuthError(_t("刚发过，等一会儿再发", "A code was just sent. Please wait a moment."));
+startCodeCountdown();
+} else if (r.status === 502) {
+showAuthError(_t("验证码发送失败，稍后再试", "Failed to send the code. Please try again later."));
+} else {
+showAuthError(authErrorMessage(r.status, r.data));
+}
+}
+}).catch(function () {
+sendCodeBtn.disabled = false;
+sendCodeBtn.textContent = _t("发送验证码", "Send code");
+showAuthError(_t("验证码发送失败，稍后再试", "Failed to send the code. Please try again later."));
+});
+});
+var codeInput = $("auth-code");
+if (codeInput) {
+codeInput.addEventListener("input", function () {
+codeInput.value = codeInput.value.replace(/[^0-9]/g, "").slice(0, 6);
+});
+}
+}
+$("auth-form").addEventListener("submit", function (ev) {
+ev.preventDefault();
+var email = $("auth-email").value.trim();
+var password = $("auth-password").value;
+var confirm = $("auth-confirm-password").value;
+var code = "";
+hideAuthError();
+if (!email || email.indexOf("@") === -1) { showAuthError(_t("邮箱格式不正确，请检查后重试。", "That email address doesn't look right. Please check and try again.")); return;}
+if (authMode !== "login") {
+code = ($("auth-code") ? $("auth-code").value.trim() : "");
+if (!/^\d{6}$/.test(code)) { showAuthError(_t("请输入邮箱里的 6 位验证码", "Enter the 6-digit code from your email.")); return;}
+if (password.length < 8) { showAuthError(_t("密码至少需要 8 位。", "Password must be at least 8 characters.")); return;}
+if (authMode === "forgot" && passwordScore(password) < 3) { showAuthError(_t("密码太弱了，加点长度、大小写、数字或符号", "Password is too weak — add length, upper/lowercase letters, numbers or symbols.")); return;}
+if (confirm !== password) { showAuthError(_t("两次输入的密码不一致", "The two passwords don't match.")); return;}
+}
+var btn = $("auth-submit");
+var isLogin = authMode === "login";
+var isForgot = authMode === "forgot";
+var submitLabel = isLogin? _t("登录", "Log in"): isForgot? _t("重置密码", "Reset password"): _t("注册并登录", "Sign up & log in");
+btn.disabled = true;
+btn.textContent = isLogin? _t("正在登录…", "Logging in…"): isForgot? _t("正在重置…", "Resetting…"): _t("正在注册…", "Signing up…");
+function restoreBtn() {
+btn.disabled = false;
+btn.textContent = submitLabel;
+}
+var url, payload;
+if (isLogin) {
+url = "/api/login";
+payload = { email: email, password: password };
+} else if (isForgot) {
+url = "/api/reset-password";
+payload = { email: email, code: code, new_password: password, confirm_password: confirm };
+} else {
+url = "/api/register";
+payload = { email: email, password: password, code: code, confirm_password: confirm };
+}
+fetch(url, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload)
+}).then(function (res) {
+return res.json().catch(function () { return {};}).then(function (data) { return { status: res.status, data: data };});
+}).then(function (r) {
+restoreBtn();
+if (isForgot) {
+if (r.status === 200 && r.data && r.data.ok) {
+$("auth-password").value = "";
+$("auth-confirm-password").value = "";
+if ($("auth-code")) $("auth-code").value = "";
+setAuthMode("login");
+toast(_t("密码已重置，请用新密码登录", "Password reset. Please log in with your new password."));
+} else {
+showAuthError(authErrorMessage(r.status, r.data));
+}
+return;
+}
+if ((r.status === 200 || r.status === 201) && r.data && r.data.token) {
+var em = (r.data.user && r.data.user.email) || email;
+setSession(r.data.token, em);
+$("auth-password").value = "";
+$("auth-confirm-password").value = "";
+if ($("auth-code")) $("auth-code").value = "";
+updatePwMeter();
+enterAppMode(em);
+toast(isLogin? _t("登录成功，欢迎回来", "Logged in. Welcome back."): _t("注册成功，已为你登录", "Account created — you are logged in."));
+} else {
+showAuthError(authErrorMessage(r.status, r.data));
+}
+}).catch(function () {
+restoreBtn();
+showAuthError(_t("网络连接失败，请稍后再试。", "Network error. Please try again later."));
+});
+});
+$("btn-logout").addEventListener("click", function () {
+var t = getToken();
+closeMenu();
+if (t) {
+fetch("/api/logout", { method: "POST", headers: { "Authorization": "Bearer " + t } }).catch(function () { /* 忽略结果，本地登录态照常清掉 */ });
+}
+clearSession();
+state.entries = [];
+state.summaries = [];
+state.editingId = null;
+renderDiary();
+renderSummaries();
+enterLandingMode();
+toast(_t("已退出登录", "Logged out."));
+});
+
+/* ---------------- 介绍页：进入登录 / 注册 ---------------- */
+function goAuth(mode) {
+enterAuthMode();
+if (mode === "register") setAuthMode("register");
+}
+var landingStartBtn = $("btn-landing-start");
+if (landingStartBtn) landingStartBtn.addEventListener("click", function () { goAuth("register");});
+var landingStartBtn2 = $("btn-landing-start-2");
+if (landingStartBtn2) landingStartBtn2.addEventListener("click", function () { goAuth("register");});
+var landingLoginBtn = $("btn-landing-login");
+if (landingLoginBtn) landingLoginBtn.addEventListener("click", function () { goAuth("login");});
+var authBackBtn = $("btn-auth-back");
+if (authBackBtn) authBackBtn.addEventListener("click", function () { enterLandingMode();});
+
+/* ---------------- 个人中心：邮箱展示与修改密码 ---------------- */
+function syncProfileEmail() {
+var email = "";
+try { email = localStorage.getItem(EMAIL_KEY) || ""; } catch (e) { /* 忽略 */ }
+if (!email) {
+var me = $("menu-email");
+if (me) email = me.textContent || "";
+}
+var pe = $("profile-email");
+if (pe && email) pe.value = email;
+}
+function showProfilePwError(msg) {
+var box = $("profile-pw-error");
+if (!box) return;
+box.textContent = msg;
+box.hidden = false;
+}
+function hideProfilePwError() {
+var box = $("profile-pw-error");
+if (box) box.hidden = true;
+}
+function updateProfilePwMeter() {
+var input = $("cp-new");
+var meter = $("profile-pw-meter");
+if (!input || !meter) return;
+var pw = input.value;
+if (!pw) {
+meter.hidden = true;
+var wh = $("profile-pw-weak-hint");
+if (wh) wh.hidden = true;
+return;
+}
+var score = passwordScore(pw);
+var color, label;
+if (score <= 2) { color = "var(--err)"; label = _t("弱", "Weak"); }
+else if (score <= 4) { color = "var(--gold)"; label = _t("中", "Medium"); }
+else { color = "var(--ok)"; label = _t("强", "Strong"); }
+meter.hidden = false;
+var fill = $("profile-pw-meter-fill");
+if (fill) { fill.style.width = (score / 6 * 100) + "%"; fill.style.background = color; }
+var lab = $("profile-pw-meter-label");
+if (lab) { lab.textContent = _t("密码强度：", "Strength: ") + label; lab.style.color = color; }
+var weakHint = $("profile-pw-weak-hint");
+if (weakHint) weakHint.hidden = !(score < 3);
+}
+var cpNewEl = $("cp-new");
+if (cpNewEl) cpNewEl.addEventListener("input", updateProfilePwMeter);
+function changePwErrorMessage(status, data) {
+var err = data && data.error ? String(data.error) : "";
+if (err.indexOf("wrong current password") !== -1) return _t("当前密码不正确，请检查后重试", "Current password is incorrect. Please check and try again.");
+if (err.indexOf("do not match") !== -1) return _t("两次输入的新密码不一致", "The two new passwords don't match.");
+if (err.indexOf("too weak") !== -1) return _t("新密码太弱了，加点长度、大小写、数字或符号", "The new password is too weak — add length, upper/lowercase letters, numbers or symbols.");
+if (err.indexOf("password") !== -1 && (err.indexOf("8") !== -1 || err.indexOf("short") !== -1 || err.indexOf("length") !== -1)) return _t("新密码至少需要 8 位。", "New password must be at least 8 characters.");
+if (status === 400) return _t("请求有误，请检查后重试。", "That request doesn't look right. Please check and try again.");
+return _t("修改失败，请稍后再试。", "Couldn't change the password. Please try again later.");
+}
+var changePwForm = $("change-pw-form");
+if (changePwForm) {
+changePwForm.addEventListener("submit", function (ev) {
+ev.preventDefault();
+hideProfilePwError();
+var currentPw = $("cp-current").value;
+var newPw = $("cp-new").value;
+var confirmPw = $("cp-confirm").value;
+if (!currentPw) { showProfilePwError(_t("请输入当前密码", "Enter your current password.")); return; }
+if (newPw.length < 8) { showProfilePwError(_t("新密码至少需要 8 位。", "New password must be at least 8 characters.")); return; }
+if (passwordScore(newPw) < 3) { showProfilePwError(_t("密码太弱了，加点长度、大小写、数字或符号", "Password is too weak — add length, upper/lowercase letters, numbers or symbols.")); return; }
+if (confirmPw !== newPw) { showProfilePwError(_t("两次输入的新密码不一致", "The two new passwords don't match.")); return; }
+var token = getToken();
+if (!token) { handleUnauthorized(); return; }
+var btn = $("btn-change-pw");
+btn.disabled = true;
+btn.textContent = _t("正在修改…", "Changing…");
+function restoreBtn() { btn.disabled = false; btn.textContent = _t("修改密码", "Change password"); }
+fetch("/api/change-password", {
+method: "POST",
+headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+body: JSON.stringify({ current_password: currentPw, new_password: newPw, confirm_password: confirmPw })
+}).then(function (res) {
+return res.json().catch(function () { return {}; }).then(function (data) { return { status: res.status, ok: res.ok, data: data }; });
+}).then(function (r) {
+restoreBtn();
+var errStr = r.data && r.data.error ? String(r.data.error) : "";
+if (errStr.indexOf("wrong current password") !== -1) {
+showProfilePwError(_t("当前密码不正确，请检查后重试", "Current password is incorrect. Please check and try again."));
+return;
+}
+if (r.status === 401) { handleUnauthorized(); return; }
+if (r.ok && (!r.data || r.data.ok !== false)) {
+$("cp-current").value = "";
+$("cp-new").value = "";
+$("cp-confirm").value = "";
+hideProfilePwError();
+updateProfilePwMeter();
+toast(_t("密码已修改", "Password changed."));
+} else {
+showProfilePwError(changePwErrorMessage(r.status, r.data));
+}
+}).catch(function () {
+restoreBtn();
+showProfilePwError(_t("网络连接失败，请稍后再试。", "Network error. Please try again later."));
+});
+});
+}
+
+/* ---------------- 菜单与面板切换 ---------------- */
+var menuBtn = $("menu-btn");
+var menuDrawer = $("menu-drawer");
+var menuItems = menuDrawer.querySelectorAll("button[data-panel]");
+function closeMenu() {
+menuDrawer.hidden = true;
+menuBtn.setAttribute("aria-expanded", "false");
+}
+function openMenu() {
+menuDrawer.hidden = false;
+menuBtn.setAttribute("aria-expanded", "true");
+}
+menuBtn.addEventListener("click", function (ev) {
+ev.stopPropagation();
+if (menuDrawer.hidden) openMenu(); else closeMenu();
+});
+menuDrawer.addEventListener("click", function (ev) { ev.stopPropagation();});
+document.addEventListener("click", function () { if (!menuDrawer.hidden) closeMenu();});
+document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeMenu();});
+menuItems.forEach(function (btn) {
+btn.addEventListener("click", function () { switchPanel(btn.dataset.panel); closeMenu();});
+});
+function switchPanel(panelId) {
+menuItems.forEach(function (b) { b.classList.toggle("current", b.dataset.panel === panelId);});
+document.querySelectorAll("section.panel").forEach(function (p) { p.classList.toggle("active", p.id === panelId);});
+window.scrollTo({ top: 0, behavior: "smooth"});
+if (panelId === "panel-summaries") loadSummaries();
+if (panelId === "panel-timeline") renderDiary();
+if (panelId === "panel-profile") syncProfileEmail();
+}
+/* 点顶栏标题回到写日记主页 */
+function goHome() { switchPanel("panel-diary"); closeMenu();}
+$("brand-home").addEventListener("click", goHome);
+
+/* ---------------- 心情选择 ---------------- */
+var moodRow = $("mood-row");
+MOODS.forEach(function (m) {
+var b = document.createElement("button");
+b.type = "button";
+b.dataset.value = m;
+b.textContent = moodLabel(m);
+b.setAttribute("aria-pressed", m === state.mood? "true": "false");
+b.addEventListener("click", function () {
+state.mood = m;
+moodRow.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.value === m? "true": "false");});
+});
+moodRow.appendChild(b);
+});
+function setMood(m) {
+state.mood = m;
+moodRow.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.value === m? "true": "false");});
+}
+
+/* ---------------- 日记 ---------------- */
+$("f-date").value = todayStr();
+
+/* 正文随写随长 */
+var bodyEl = $("f-body");
+function growBody() {
+bodyEl.style.height = "auto";
+bodyEl.style.height = Math.max(300, bodyEl.scrollHeight) + "px";
+}
+bodyEl.addEventListener("input", growBody);
+window.addEventListener("resize", growBody);
+growBody();
+
+function sortedEntries() {
+return state.entries.slice().sort(function (a, b) {
+if (a.date !== b.date) return a.date < b.date? 1: -1;
+var ai = Number(a.id), bi = Number(b.id);
+if (!isNaN(ai) && !isNaN(bi)) return bi - ai;
+return String(b.id) < String(a.id)? -1: String(b.id) > String(a.id)? 1: 0;
+});
+}
+function findEntry(id) {
+return state.entries.find(function (x) { return String(x.id) === String(id);});
+}
+function monthKeyOf(dateStr) { return String(dateStr || "").slice(0, 7);}
+function monthLabel(key) {
+var p = String(key).split("-");
+if (LANG === "en") return MONTHS_EN[Number(p[1]) - 1] + " " + p[0];
+return p[0] + " 年 " + Number(p[1]) + " 月";
+}
+function entryHtml(e) {
+return '<article class="entry">' +
+'<div class="e-date">' + esc(fmtDate(e.date)) + (e.sample? _t(' · 示例', ' · Sample'): '') + '</div>' +
+'<div class="e-head"><h4>' + esc(e.title) + '</h4><span class="mood-tag">' + esc(moodLabel(e.mood)) + '</span></div>' +
+'<p class="e-body">' + esc(e.body) + '</p>' +
+'<div class="e-actions">' +
+'<button data-act="edit" data-id="' + e.id + '">' + _t('修改', 'Edit') + '</button>' +
+'<button data-act="del" data-id="' + e.id + '">' + _t('删除', 'Delete') + '</button>' +
+'</div></article>';
+}
+function renderDiary() {
+var es = sortedEntries();
+var statSpan = 0, statLast = "—";
+if (es.length) {
+var dates = es.map(function (e) { return e.date;}).sort();
+statSpan = dayDiff(dates[0], dates[dates.length - 1]) + 1;
+var last = dates[dates.length - 1].split("-");
+statLast = LANG === "en" ? (MONTHS_EN_SHORT[Number(last[1]) - 1] + " " + Number(last[2])) : (Number(last[1]) + "/" + Number(last[2]));
+}
+var statsLine = $("stats-line");
+if (statsLine) {
+statsLine.innerHTML = LANG === "en"
+? ("Written <span>" + es.length + "</span> entries · Span <span>" + statSpan + "</span> days · Last <span>" + esc(statLast) + "</span>")
+: ("已写 <span>" + es.length + "</span> 篇 · 跨度 <span>" + statSpan + "</span> 天 · 最近 <span>" + esc(statLast) + "</span>");
+}
+/* 月份跳转下拉：列出所有有日记的月份（倒序），带篇数 */
+var monthKeys = [];
+var monthCounts = {};
+es.forEach(function (e) {
+var k = monthKeyOf(e.date);
+if (!monthCounts[k]) { monthCounts[k] = 0; monthKeys.push(k);}
+monthCounts[k] += 1;
+});
+var jumpSel = $("tl-jump");
+if (jumpSel) {
+var curJump = jumpSel.value;
+var opts = '<option value="">' + _t('选择月份…', 'Select a month…') + '</option>';
+monthKeys.forEach(function (k) {
+opts += '<option value="' + k + '">' + esc(monthLabel(k)) + (LANG === "en" ? (" (" + monthCounts[k] + (monthCounts[k] === 1 ? " entry" : " entries") + ")") : ("（" + monthCounts[k] + " 篇）")) + "</option>";
+});
+jumpSel.innerHTML = opts;
+jumpSel.value = monthKeys.indexOf(curJump) !== -1? curJump: "";
+}
+var box = $("timeline-box");
+var status = $("tl-status");
+if (!es.length && state.entriesLoading) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('正在加载日记…', 'Loading entries…') + '</div>' + _t('正在从后端读取你存下的日记。', 'Reading your saved entries from the server.') + '</div>';
+if (status) status.textContent = "";
+return;
+}
+if (!es.length) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('还没有记录', 'Nothing here yet') + '</div>' + _t('先去写下第一天。', 'Write your first day to get started.') + '</div>';
+if (status) status.textContent = "";
+return;
+}
+/* 关键词筛选：标题或正文包含关键词即命中（不分大小写） */
+var q = state.tlQuery.trim().toLowerCase();
+var filtered = q? es.filter(function (e) {
+return String(e.title || "").toLowerCase().indexOf(q) !== -1 ||
+String(e.body || "").toLowerCase().indexOf(q) !== -1;
+}): es;
+if (status) {
+status.textContent = q? (LANG === "en" ? ("Found " + filtered.length + (filtered.length === 1 ? " entry" : " entries") + " containing \u201C" + state.tlQuery.trim() + "\u201D") : ("找到 " + filtered.length + " 篇包含「" + state.tlQuery.trim() + "」的日记")): "";
+}
+if (!filtered.length) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('没有找到', 'No matches') + '</div>' + (LANG === "en" ? ("No entry title or text contains \u201C" + esc(state.tlQuery.trim()) + "\u201D. Try another keyword.") : ("没有标题或正文包含「" + esc(state.tlQuery.trim()) + "」的日记，换个关键词试试。")) + '</div>';
+return;
+}
+/* 按月分组：es 已按日期倒序，分组顺序即月份倒序；默认只展开最近的月份，搜索时命中月份全部展开 */
+var latestKey = monthKeyOf(es[0].date);
+var groups = [];
+var byKey = {};
+filtered.forEach(function (e) {
+var k = monthKeyOf(e.date);
+if (!byKey[k]) { byKey[k] = { key: k, items: [] }; groups.push(byKey[k]);}
+byKey[k].items.push(e);
+});
+var html = '<div class="timeline">';
+groups.forEach(function (g) {
+var open;
+if (q) open = true;
+else if (Object.prototype.hasOwnProperty.call(state.tlOpen, g.key)) open = !!state.tlOpen[g.key];
+else open = g.key === latestKey;
+html += '<div class="tl-group" data-month="' + g.key + '">' +
+'<button type="button" class="tl-group-head" data-toggle="' + g.key + '" aria-expanded="' + (open? "true": "false") + '">' +
+'<span class="tl-group-title">' + esc(monthLabel(g.key)) + '</span>' +
+'<span class="tl-group-count">' + (LANG === "en" ? (g.items.length + (g.items.length === 1 ? " entry" : " entries")) : (g.items.length + " 篇")) + '</span>' +
+'<svg class="tl-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>' +
+'</button>' +
+'<div class="tl-group-body"' + (open? "": " hidden") + '>';
+g.items.forEach(function (e) { html += entryHtml(e);});
+html += "</div></div>";
+});
+html += "</div>";
+box.innerHTML = html;
+box.querySelectorAll("button[data-toggle]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var body = btn.parentElement.querySelector(".tl-group-body");
+var nowOpen = body.hidden;
+body.hidden = !nowOpen;
+btn.setAttribute("aria-expanded", nowOpen? "true": "false");
+state.tlOpen[btn.dataset.toggle] = nowOpen;
+});
+});
+box.querySelectorAll("button[data-act]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var id = btn.dataset.id;
+if (btn.dataset.act === "del") {
+var target = findEntry(id);
+state.entries = state.entries.filter(function (e) { return String(e.id) !== String(id);});
+if (String(state.editingId) === String(id)) cancelEdit();
+renderDiary();
+toast(_t("已删除这一篇", "Entry deleted."));
+if (target && !target.sample) syncDeleteEntry(id);
+} else {
+startEdit(id);
+}
+});
+});
+}
+
+function startEdit(id) {
+var e = findEntry(id);
+if (!e) return;
+switchPanel("panel-diary");
+state.editingId = id;
+$("f-date").value = e.date;
+$("f-title").value = e.title;
+$("f-body").value = e.body;
+growBody();
+setMood(e.mood);
+$("btn-save-entry").textContent = _t("保存修改", "Save changes");
+$("btn-cancel-edit").style.display = "";
+window.scrollTo({ top: 0, behavior: "smooth"});
+}
+function cancelEdit() {
+state.editingId = null;
+$("diary-form").reset();
+$("f-date").value = todayStr();
+growBody();
+setMood("平静");
+$("btn-save-entry").textContent = _t("记下这一天", "Save this day");
+$("btn-cancel-edit").style.display = "none";
+}
+$("btn-cancel-edit").addEventListener("click", cancelEdit);
+
+/* ---------------- 时间线：关键词搜索与按月跳转 ---------------- */
+var tlSearchEl = $("tl-search");
+if (tlSearchEl) {
+tlSearchEl.addEventListener("input", function () {
+state.tlQuery = tlSearchEl.value;
+renderDiary();
+});
+}
+var tlJumpEl = $("tl-jump");
+if (tlJumpEl) {
+tlJumpEl.addEventListener("change", function () {
+var key = tlJumpEl.value;
+if (!key) return;
+/* 跳转即定位到该月：先清掉关键词筛选，免得目标月份被筛掉 */
+if (state.tlQuery) {
+state.tlQuery = "";
+if (tlSearchEl) tlSearchEl.value = "";
+}
+state.tlOpen[key] = true;
+renderDiary();
+var group = document.querySelector('.tl-group[data-month="' + key + '"]');
+if (group) group.scrollIntoView({ behavior: "smooth", block: "start" });
+tlJumpEl.value = "";
+});
+}
+
+/* ---------------- 后端同步：日记持久化 ---------------- */
+function setBackendAvailable(ok) {
+state.backendAvailable = ok;
+var st = $("sync-status");
+st.classList.toggle("ok", ok === true);
+st.classList.toggle("local", ok === false);
+$("sync-text").textContent = ok === true? _t("已同步", "Synced"): ok === false? _t("仅保存在本页", "On this page only"): _t("正在连接…", "Connecting…");
+}
+/* 所有 /api/ 请求统一带上登录令牌；任一接口返回 401 时清掉登录态并回登录面板 */
+function apiFetch(path, options) {
+options = options || {};
+var headers = {};
+if (options.headers) { for (var k in options.headers) headers[k] = options.headers[k];}
+var t = getToken();
+if (t) headers["Authorization"] = "Bearer " + t;
+options.headers = headers;
+return fetch(path, options).then(function (res) {
+if (res.status === 401) {
+handleUnauthorized();
+throw new Error("unauthorized");
+}
+return res;
+});
+}
+function entryFromServer(raw) {
+if (!raw) return null;
+return {
+id: raw.id != null? raw.id: Date.now() + Math.random(),
+date: raw.date || todayStr(),
+title: raw.title || "",
+body: raw.body != null? raw.body: (raw.text || ""),
+mood: raw.mood || "平静",
+sample: false
+};
+}
+function loadEntriesFromBackend() {
+state.entriesLoading = true;
+renderDiary();
+return apiFetch("/api/entries").then(function (res) {
+if (!res.ok) throw new Error("entries api " + res.status);
+return res.json();
+}).then(function (data) {
+var list = (data && data.entries) || [];
+state.entries = list.map(entryFromServer).filter(Boolean);
+state.entriesLoading = false;
+setBackendAvailable(true);
+renderDiary();
+}).catch(function (err) {
+state.entriesLoading = false;
+if (err && err.message === "unauthorized") { renderDiary(); return;}
+setBackendAvailable(false);
+renderDiary();
+});
+}
+function syncCreateEntry(entry) {
+if (state.backendAvailable !== true || entry.sample) return;
+apiFetch("/api/entries", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ date: entry.date, title: entry.title, body: entry.body, mood: entry.mood })
+}).then(function (res) {
+if (!res.ok) throw new Error("entries post " + res.status);
+return res.json().catch(function () { return null;});
+}).then(function (data) {
+var saved = data && (data.entry || data);
+if (saved && saved.id != null) {
+entry.id = saved.id;
+renderDiary();
+}
+}).catch(function (err) {
+if (err && err.message === "unauthorized") return;
+setBackendAvailable(false);
+toast(_t("后端同步失败，这篇先只存在本页，刷新会丢", "Sync failed — this entry is only on this page for now and will be lost on refresh."));
+});
+}
+function syncUpdateEntry(entry) {
+if (state.backendAvailable !== true || entry.sample) return;
+apiFetch("/api/entries/" + encodeURIComponent(entry.id), {
+method: "PUT",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ date: entry.date, title: entry.title, body: entry.body, mood: entry.mood })
+}).then(function (res) {
+if (!res.ok) throw new Error("entries put " + res.status);
+}).catch(function (err) {
+if (err && err.message === "unauthorized") return;
+setBackendAvailable(false);
+toast(_t("后端同步失败，修改先只存在本页，刷新会丢", "Sync failed — this edit is only on this page for now and will be lost on refresh."));
+});
+}
+function syncDeleteEntry(id) {
+if (state.backendAvailable !== true) return;
+apiFetch("/api/entries/" + encodeURIComponent(id), { method: "DELETE" }).then(function (res) {
+if (!res.ok) throw new Error("entries delete " + res.status);
+}).catch(function (err) {
+if (err && err.message === "unauthorized") return;
+setBackendAvailable(false);
+toast(_t("后端同步失败，删除先只在本页生效", "Sync failed — this deletion only applies on this page for now."));
+});
+}
+
+$("diary-form").addEventListener("submit", function (ev) {
+ev.preventDefault();
+var date = $("f-date").value;
+var title = $("f-title").value.trim();
+var body = $("f-body").value.trim();
+if (!date ||!title ||!body) { toast(_t("日期、标题和正文都要填", "Date, title and text are all required.")); return;}
+if (state.editingId != null) {
+var e = findEntry(state.editingId);
+if (e) { e.date = date; e.title = title; e.body = body; e.mood = state.mood; syncUpdateEntry(e);}
+cancelEdit();
+toast(state.backendAvailable === true? _t("已保存修改，并同步到后端", "Changes saved and synced."): _t("已保存修改", "Changes saved."));
+} else {
+var created = { id: Date.now() + Math.random(), date: date, title: title, body: body, mood: state.mood, sample: false};
+state.entries.push(created);
+syncCreateEntry(created);
+$("diary-form").reset();
+$("f-date").value = todayStr();
+growBody();
+setMood("平静");
+toast(_t("记下了。写日记也算使用，模拟计时已清零", "Saved. Writing counts as activity, so the simulation timer has reset."));
+resetSim(true);
+}
+renderDiary();
+});
+
+/* 示例日记：虚构的平常日子，仅供试玩 */
+var SAMPLES = [
+{ date: "2019-05-12", title: "母亲节", mood: "感恩", body: "给妈打了个电话，她说院子里的枇杷熟了，寄了一箱过来。其实我更想她多说说自己，她总说自己好得很。下午把阳台收拾了，种了两盆薄荷。"},
+{ date: "2021-09-03", title: "换了工作", mood: "平静", body: "今天正式去新单位报到。工位靠窗，能看见楼下的银杏。同事们都还客气，中午食堂的冬瓜排骨汤不错。回来路上想，换个地方也好，人不能在一个坑里待一辈子。"},
+{ date: "2023-04-18", title: "学会了游泳", mood: "喜悦", body: "第五次下水，终于能不扶着池边游完二十五米。教练说我悟性差但胆子大。出水的时候天都黑了，骑车回家，风很凉，心里很满。四十多岁学会一件事，原来也不晚。"},
+{ date: "2024-11-30", title: "老友来访", mood: "喜悦", body: "阿远从外地回来，我们在老地方吃了顿火锅。聊起年轻时一起穷游的事，笑得直拍桌子。他说他头发白了一半，我说你那是少年白。他走的时候说下次带孩子来。老朋友见一面少一面，要珍惜。"},
+{ date: "2025-06-15", title: "雨天独坐", mood: "思念", body: "下了一整天雨，哪儿也没去。翻到爸年轻时的照片，他站在拖拉机旁边，笑得特别得意。他走了快十年了，我还是会在这种天气想起他。煮了壶茶，听雨敲窗，慢慢也就平静了。"},
+{ date: "2026-08-02", title: "社区合唱团演出", mood: "感恩", body: "合唱团在文化馆演了三首歌，我站在第二排靠边。台下坐着邻居们，有人跟着哼。唱到《茉莉花》的时候忽然有点感动——日子就是这样，一群人把平常的日子唱出声来，就不平常了。"}
+];
+$("btn-load-samples").addEventListener("click", function () {
+var base = Date.now();
+SAMPLES.forEach(function (s, i) {
+state.entries.push({ id: base + i, date: s.date, title: s.title, body: s.body, mood: s.mood, sample: true});
+});
+$("sample-notice").classList.add("show");
+switchPanel("panel-diary");
+closeMenu();
+renderDiary();
+toast(_t("已载入 6 篇示例日记，去「墓志铭」页试试一键生成", "6 sample entries loaded — try generating an epitaph."));
+});
+$("btn-clear-samples").addEventListener("click", function () {
+state.entries = state.entries.filter(function (e) { return!e.sample;});
+$("sample-notice").classList.remove("show");
+renderDiary();
+toast(_t("示例日记已清空", "Sample entries cleared."));
+});
+
+/* ---------------- 设置 ---------------- */
+$("settings-form").addEventListener("submit", function (ev) {
+ev.preventDefault();
+var d1 = Number($("s-d1").value) || 30;
+var d2 = Number($("s-d2").value) || 37;
+var d3 = Number($("s-d3").value) || 44;
+if (!(d1 < d2 && d2 < d3)) {
+toast(_t("提醒天数要依次递增，比如 30、37、44", "Reminder days must increase in order, e.g. 30, 37, 44."));
+return;
+}
+state.settings = {
+name: $("s-name").value.trim(),
+birth: $("s-birth").value.trim(),
+email: $("s-email").value.trim(),
+recipient: $("s-recipient").value.trim(),
+d1: d1, d2: d2, d3: d3
+};
+syncLadderLabels();
+saveSettingsToBackend();
+});
+
+/* 托付设置持久化：登录后从后端读取填回表单，保存时写回后端 */
+function loadSettings() {
+apiFetch("/api/settings").then(function (res) {
+if (!res.ok) throw new Error("settings api " + res.status);
+return res.json();
+}).then(function (data) {
+var st = data && data.settings;
+if (!st) return;
+state.settings = {
+name: st.name || "",
+birth: st.birth != null? String(st.birth): "",
+email: st.email || state.settings.email || "",
+recipient: st.recipient || "",
+d1: Number(st.d1) || 30,
+d2: Number(st.d2) || 37,
+d3: Number(st.d3) || 44
+};
+$("s-name").value = state.settings.name;
+$("s-birth").value = state.settings.birth;
+$("s-email").value = state.settings.email;
+$("s-recipient").value = state.settings.recipient;
+$("s-d1").value = state.settings.d1;
+$("s-d2").value = state.settings.d2;
+$("s-d3").value = state.settings.d3;
+syncLadderLabels();
+}).catch(function () { /* 读取失败时保留本页当前值，不打扰使用 */ });
+}
+function saveSettingsToBackend() {
+apiFetch("/api/settings", {
+method: "PUT",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(state.settings)
+}).then(function (res) {
+if (!res.ok) throw new Error("settings put " + res.status);
+$("settings-saved").textContent = _t("已保存 · ", "Saved · ") + new Date().toLocaleTimeString(LANG === "en" ? "en-US" : "zh-CN", { hour: "2-digit", minute: "2-digit"});
+toast(_t("托付设置已保存", "Entrust settings saved."));
+}).catch(function (err) {
+if (err && err.message === "unauthorized") return;
+$("settings-saved").textContent = _t("设置保存失败，请重试", "Could not save settings. Please try again.");
+toast(_t("设置保存失败，请重试", "Could not save settings. Please try again."));
+});
+}
+
+/* ---------------- 墓志铭生成：优先调 AI，失败才本地兜底 ---------------- */
+function firstSentence(body) {
+var m = String(body).split(/[。！？\n]/)[0].trim();
+if (m.length > 46) m = m.slice(0, 46) + "……";
+return m;
+}
+function epitaphData() {
+var es = state.entries.slice().sort(function (a, b) { return a.date < b.date? -1: 1;});
+if (!es.length) return null;
+var moodCount = {};
+es.forEach(function (e) { moodCount[e.mood] = (moodCount[e.mood] || 0) + 1;});
+var moods = Object.keys(moodCount).sort(function (a, b) { return moodCount[b] - moodCount[a];});
+var picks = [];
+var idxs = [0, Math.floor(es.length / 2), es.length - 1];
+idxs.forEach(function (i) { if (picks.indexOf(es[i]) === -1) picks.push(es[i]);});
+return {
+n: es.length,
+first: es[0], last: es[es.length - 1],
+span: dayDiff(es[0].date, es[es.length - 1].date) + 1,
+topMood: moods[0],
+secondMood: moods[1] || "",
+quotes: picks.map(function (e) { return firstSentence(e.body);}),
+titles: picks.map(function (e) { return e.title;})
+};
+}
+function displayName() { return state.settings.name || _t("一位记录者", "A keeper of days");}
+
+function genEpitaph(style) {
+var d = epitaphData();
+if (!d) return null;
+var name = displayName();
+var birth = state.settings.birth? (LANG === "en" ? ("Born in " + state.settings.birth + ". ") : ("生于 " + state.settings.birth + " 年。")): "";
+var range = fmtDate(d.first.date) + _t(" 至 ", " to ") + fmtDate(d.last.date);
+if (LANG === "en") {
+var etext = "";
+var topMoodEn = moodLabel(d.topMood);
+var secondMoodEn = d.secondMood ? moodLabel(d.secondMood) : "";
+if (style === "solemn") {
+etext = "Here lies " + name + "\n\n" + birth +
+"In life they left " + d.n + " diary entries, from " + range + ", spanning " + d.span + " days, their heart in every one.\n" +
+"In their own words: \u201C" + d.quotes[0] + "\u201D" + (d.quotes[1] ? " And again: \u201C" + d.quotes[1] + "\u201D" : "") + "\n" +
+"Their days were most often \u201C" + topMoodEn + "\u201D" + (secondMoodEn ? ", with times of \u201C" + secondMoodEn + "\u201D as well" : "") + ". What they recorded was everyday life; what they wrote was true.\n" +
+"The person has returned to dust, but the words remain. Whoever reads this later will know they lived in earnest.";
+} else if (style === "warm") {
+etext = "Here rests " + name + "\n\n" + birth +
+"This life is held in " + d.n + " diary entries. From " + range + ", day by day, each one carefully written down.\n" +
+"In happy moments they wrote: \u201C" + d.quotes[0] + "\u201D" + ((d.quotes[d.quotes.length - 1] && d.quotes.length > 1) ? " Later they wrote: \u201C" + d.quotes[d.quotes.length - 1] + "\u201D" : "") + "\n" +
+"Most days were \u201C" + topMoodEn + "\u201D" + (secondMoodEn ? ", now and then \u201C" + secondMoodEn + "\u201D" : "") + " — and every kind of day was lived well.\n" +
+"Thank you for having been in this world. We will keep your words safe.";
+} else {
+etext = name + "\n" + (state.settings.birth ? state.settings.birth + " — " : "") + d.last.date.split("-")[0] + "\n\n" +
+"A life in " + d.n + " diary entries.\n" + "\u201C" + d.quotes[0] + "\u201D\n" + "Dust to dust; words remain.";
+}
+var ebasis = "Drawn from " + d.n + " entries (" + range + "); quoted lines come from \u201C" + d.titles.join("\u201D, \u201C") + "\u201D; most frequent mood: \u201C" + topMoodEn + "\u201D. Nothing beyond the diaries has been added.";
+return { text: etext, basis: ebasis };
+}
+var text = "";
+if (style === "solemn") {
+text =
+name + " 之墓\n\n" +
+birth +
+"一生留下日记 " + d.n + " 篇，自 " + range + "，历 " + d.span + " 天，一日不辍其心。\n" +
+"其自述曰：「" + d.quotes[0] + "。」" +
+(d.quotes[1]? "又曰：「" + d.quotes[1] + "。」": "") + "\n" +
+"平生心境，以「" + d.topMood + "」为多" + (d.secondMood? "，亦有「" + d.secondMood + "」之时": "") + "。所记者皆日常，所言者皆实情。\n" +
+"今人已归尘，字犹在世。后来者读此，当知其曾认真活过。";
+} else if (style === "warm") {
+text =
+"这里安息着 " + name + "\n\n" +
+birth +
+"这一生，被装进 " + d.n + " 篇日记里。从 " + range + "，一天一天，都认真记了下来。\n" +
+"开心的时候，写下：「" + d.quotes[0] + "。」" +
+(d.quotes[d.quotes.length - 1] && d.quotes.length > 1? "后来又写：「" + d.quotes[d.quotes.length - 1] + "。」": "") + "\n" +
+"日子大多是「" + d.topMood + "」的" + (d.secondMood? "，偶尔也有「" + d.secondMood + "」": "") + "，可不管哪一种，都好好过了。\n" +
+"谢谢你来过这个世界。你写的字，我们都替你留着。";
+} else {
+text =
+name + "\n" +
+(state.settings.birth? state.settings.birth + " — ": "") + d.last.date.split("-")[0] + "\n\n" +
+"一生记日记 " + d.n + " 篇。\n" +
+"「" + d.quotes[0] + "。」\n" +
+"尘归尘，字归字。";
+}
+var basis = "提炼依据：共 " + d.n + " 篇日记（" + range + "）；引用原句出自《" + d.titles.join("》《") + "》；高频心情为「" + d.topMood + "」。除此之外，未添加任何日记中没有的事。";
+return { text: text, basis: basis};
+}
+
+/* 本地兜底：仅当 /api/epitaph 请求失败时使用，不冒充 AI */
+function genEpitaphLocal(style) { return genEpitaph(style);}
+
+function diariesPayload() {
+var es = state.entries.slice().sort(function (a, b) {
+if (a.date !== b.date) return a.date < b.date? -1: 1;
+var ai = Number(a.id), bi = Number(b.id);
+if (!isNaN(ai) && !isNaN(bi)) return ai - bi;
+return String(a.id) < String(b.id)? -1: String(a.id) > String(b.id)? 1: 0;
+});
+return es.map(function (e) { return { date: e.date, title: e.title, body: e.body, mood: e.mood };});
+}
+
+/* 把后端返回的 based_on 拼成一句依据说明，如「依据：3 篇年记、12 篇月记、8 篇重要日记」 */
+function formatBasedOn(basedOn) {
+if (!basedOn || typeof basedOn !== "object") return "";
+var parts = [];
+var sums = basedOn.summaries;
+if (sums && typeof sums === "object") {
+if (sums.year) parts.push(LANG === "en" ? (sums.year + " yearly notes") : (sums.year + " 篇年记"));
+if (sums.month) parts.push(LANG === "en" ? (sums.month + " monthly notes") : (sums.month + " 篇月记"));
+if (sums.week) parts.push(LANG === "en" ? (sums.week + " weekly notes") : (sums.week + " 篇周记"));
+if (!parts.length && sums.total) parts.push(LANG === "en" ? (sums.total + " summaries") : (sums.total + " 篇摘要"));
+if (!parts.length && sums.count) parts.push(LANG === "en" ? (sums.count + " summaries") : (sums.count + " 篇摘要"));
+} else if (typeof sums === "number" && sums > 0) {
+parts.push(LANG === "en" ? (sums + " summaries") : (sums + " 篇摘要"));
+}
+if (basedOn.year) parts.push(LANG === "en" ? (basedOn.year + " yearly notes") : (basedOn.year + " 篇年记"));
+if (basedOn.month) parts.push(LANG === "en" ? (basedOn.month + " monthly notes") : (basedOn.month + " 篇月记"));
+if (basedOn.week) parts.push(LANG === "en" ? (basedOn.week + " weekly notes") : (basedOn.week + " 篇周记"));
+var ents = basedOn.entries;
+if (typeof ents === "number" && ents > 0) parts.push(LANG === "en" ? (ents + " key entries") : (ents + " 篇重要日记"));
+else if (Array.isArray(ents) && ents.length) parts.push(LANG === "en" ? (ents.length + " key entries") : (ents.length + " 篇重要日记"));
+if (!parts.length) return "";
+return _t("依据：", "Based on: ") + parts.join(_t("、", ", "));
+}
+
+function postEpitaph(payload) {
+return apiFetch("/api/epitaph", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload)
+}).then(function (res) {
+if (!res.ok) throw new Error("epitaph api " + res.status);
+return res.json();
+}).then(function (data) {
+if (!data || !data.epitaph || !String(data.epitaph).trim()) throw new Error("epitaph api empty");
+return data;
+});
+}
+
+/* 优先只发 {name, style, kind} 走摘要取材；后端不可用时退回发送全部日记的老办法 */
+function requestEpitaphFromAI(style) {
+var styleLabel = { solemn: "庄重", warm: "温情", brief: "简洁" }[style] || style;
+var summaryPayload = { name: displayName(), style: styleLabel, kind: "epitaph" };
+return postEpitaph(summaryPayload).then(function (data) {
+return { text: String(data.epitaph).trim(), model: data.model || "DeepSeek-V4-Flash", basedOn: data.based_on || null, viaSummary: true };
+}).catch(function () {
+var legacyPayload = { name: displayName(), style: styleLabel, diaries: diariesPayload()};
+return postEpitaph(legacyPayload).then(function (data) {
+return { text: String(data.epitaph).trim(), model: data.model || "DeepSeek-V4-Flash", basedOn: data.based_on || null, viaSummary: false };
+});
+});
+}
+
+function setGeneratingUI(on) {
+state.generating = on;
+var btn = $("btn-generate");
+if (btn) {
+btn.disabled = on;
+btn.textContent = on? _t("AI 正在写…", "AI is writing…"): _t("生成墓志铭", "Generate epitaph");
+}
+document.querySelectorAll(".style-row button").forEach(function (b) { b.disabled = on;});
+if (on) {
+var box = $("epitaph-box");
+if (box) box.innerHTML = '<div class="empty"><div class="big">' + _t('AI 正在读摘要、写墓志铭…', 'AI is reading summaries and writing…') + '</div>' + _t('后端正在从年记、月记、周记和重要日记里取材，请稍候，不要重复点击。', 'The server is drawing on yearly, monthly and weekly summaries and key entries. Please wait and do not tap again.') + '</div>';
+$("btn-copy").disabled = true;
+}
+}
+
+/* 统一入口：手动生成与模拟自动生成都走这里，先调 AI，失败才兜底 */
+function generateEpitaphViaAI(style) {
+if (state.generating) return Promise.resolve(null);
+if (!state.entries.length) return Promise.resolve(null);
+setGeneratingUI(true);
+return requestEpitaphFromAI(style).then(function (ai) {
+state.epitaph = ai.text;
+state.epitaphModel = ai.model;
+state.epitaphSource = "ai";
+var based = formatBasedOn(ai.basedOn);
+if (ai.viaSummary) {
+state.epitaphBasis = (LANG === "en" ? ("Written by AI (" + ai.model + ") from the layered summaries") : ("由 AI（" + ai.model + "）根据分层摘要写成")) + (based? " · " + based: "");
+} else {
+state.epitaphBasis = (LANG === "en" ? ("Written by AI (" + ai.model + ") from the entries (summaries unavailable — fell back to sending all entries)") : ("由 AI（" + ai.model + "）根据日记写成（后端摘要不可用，已退回发送全部日记的老办法）")) + (based? " · " + based: "");
+}
+return { text: state.epitaph, basis: state.epitaphBasis, source: "ai", model: ai.model };
+}).catch(function (err) {
+if (err && err.message === "unauthorized") return null;
+var r = genEpitaphLocal(style);
+if (!r) {
+state.epitaph = "";
+state.epitaphBasis = "";
+state.epitaphSource = "";
+return null;
+}
+state.epitaph = r.text;
+state.epitaphModel = "";
+state.epitaphSource = "local";
+state.epitaphBasis = _t("AI 接口不可用，这是本地兜底版本。", "The AI service is unavailable — this is the local fallback version. ") + r.basis;
+return { text: state.epitaph, basis: state.epitaphBasis, source: "local", model: "" };
+}).then(function (result) {
+setGeneratingUI(false);
+/* setGeneratingUI 把按钮文案恢复，这里再确保 */
+var btn = $("btn-generate");
+if (btn) { btn.disabled = false; btn.textContent = _t("生成墓志铭", "Generate epitaph");}
+renderEpitaph();
+return result;
+});
+}
+
+function renderEpitaph() {
+var box = $("epitaph-box");
+if (state.generating) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('AI 正在读摘要、写墓志铭…', 'AI is reading summaries and writing…') + '</div>' + _t('后端正在从年记、月记、周记和重要日记里取材，请稍候，不要重复点击。', 'The server is drawing on yearly, monthly and weekly summaries and key entries. Please wait and do not tap again.') + '</div>';
+$("btn-copy").disabled = true;
+return;
+}
+if (!state.epitaph) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('碑还空着', 'The stone is still blank') + '</div>' + _t('先写几篇日记，再回来点「生成墓志铭」。<br />没有日记，就没有一生可写——它不会替你编。', 'Write a few entries first, then come back and tap Generate.<br />Without a diary there is no life to write — it will not invent one for you.') + '</div>';
+$("btn-copy").disabled = true;
+return;
+}
+box.innerHTML =
+'<div class="epitaph-paper"><p class="epitaph-text">' + esc(state.epitaph) + '</p>' +
+'<p class="epitaph-basis">' + esc(state.epitaphBasis) + "</p></div>";
+$("btn-copy").disabled = false;
+}
+document.querySelectorAll(".style-row button").forEach(function (b) {
+b.addEventListener("click", function () {
+if (state.generating) return;
+state.style = b.dataset.style;
+document.querySelectorAll(".style-row button").forEach(function (x) { x.setAttribute("aria-pressed", x === b? "true": "false");});
+/* 只切换风格，不自动生成；要按新风格重写，点「生成墓志铭」按钮 */
+});
+});
+$("btn-generate").addEventListener("click", function () {
+if (state.generating) return;
+if (!state.entries.length) { toast(_t("还没有日记可供提炼，先去写几篇吧", "No entries to draw on yet — write a few first.")); switchPanel("panel-diary"); return;}
+generateEpitaphViaAI(state.style).then(function (res) {
+if (!res) { toast(_t("还没有日记可供提炼，先去写几篇吧", "No entries to draw on yet — write a few first.")); switchPanel("panel-diary"); return;}
+toast(res.source === "ai"? _t("已由 AI 生成（原型演示，未收费）", "Generated by AI (prototype demo, no charge)."): _t("AI 接口不可用，已生成本地兜底版本", "AI unavailable — a local fallback version was generated."));
+});
+});
+$("btn-copy").addEventListener("click", function () {
+if (!state.epitaph) return;
+function done() { toast(_t("墓志铭已复制", "Epitaph copied."));}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(state.epitaph).then(done, function () { fallbackCopy(); done();});
+} else { fallbackCopy(); done();}
+});
+function fallbackCopy() {
+var ta = document.createElement("textarea");
+ta.value = state.epitaph;
+ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy");} catch (e) { /* 忽略 */}
+document.body.removeChild(ta);
+}
+
+/* ---------------- 人生回顾：只走 AI，没有本地兜底 ---------------- */
+function renderReview() {
+var box = $("review-box");
+if (state.reviewGenerating) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('AI 正在读摘要、写人生回顾', 'AI is reading summaries and writing your life review') + '</div>' + _t('这篇写得长，需要等一两分钟，请不要离开页面…', 'This one is long — it may take a minute or two. Please stay on this page…') + '</div>';
+$("btn-copy-review").disabled = true;
+$("review-count").textContent = "";
+return;
+}
+if (state.reviewError) {
+box.innerHTML = '<div class="review-error"><div class="big">' + _t('写不出来', 'Could not write it') + '</div>' + _t('AI 接口不可用，人生回顾暂时写不出来，请稍后再试。', 'The AI service is unavailable, so the life review cannot be written right now. Please try again later.') + '</div>';
+$("btn-copy-review").disabled = true;
+$("review-count").textContent = "";
+return;
+}
+if (!state.review) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('还没有人生回顾', 'No life review yet') + '</div>' + _t('写下足够多的日记后，点「生成人生回顾」，AI 会把这一生慢慢讲给你听。', 'Once you have written enough entries, tap Generate Life Review and the AI will slowly tell you the story of this life.') + '</div>';
+$("btn-copy-review").disabled = true;
+$("review-count").textContent = "";
+return;
+}
+var paras = state.review.split(/\n{2,}/).map(function (p) {
+return "<p>" + esc(p).replace(/\n/g, "<br />") + "</p>";
+}).join("");
+box.innerHTML =
+'<div class="review-paper"><div class="review-text">' + paras + "</div>" +
+'<p class="review-basis">' + esc(state.reviewBasis || (LANG === "en" ? ("Written by AI (" + (state.reviewModel || "DeepSeek-V4-Flash") + ") from the layered summaries") : ("由 AI（" + (state.reviewModel || "DeepSeek-V4-Flash") + "）根据分层摘要写成"))) + "</p></div>";
+$("btn-copy-review").disabled = false;
+$("review-count").textContent = LANG === "en" ? (state.review.length + " characters in total") : ("全文 " + state.review.length + " 字");
+}
+
+function generateReview() {
+if (state.reviewGenerating) return;
+if (!state.entries.length) { toast(_t("还没有日记可供回顾，先去写几篇吧", "No entries to look back on yet — write a few first.")); switchPanel("panel-diary"); return;}
+state.reviewGenerating = true;
+state.reviewError = false;
+var btn = $("btn-review");
+btn.disabled = true;
+btn.textContent = _t("AI 正在写…", "AI is writing…");
+renderReview();
+/* 优先只发 {name, kind} 走摘要取材；后端不可用时退回发送全部日记的老办法 */
+var summaryPayload = { name: displayName(), kind: "review" };
+postEpitaph(summaryPayload).then(function (data) {
+return { data: data, viaSummary: true };
+}).catch(function () {
+var legacyPayload = { name: displayName(), kind: "review", diaries: diariesPayload()};
+return postEpitaph(legacyPayload).then(function (data) {
+return { data: data, viaSummary: false };
+});
+}).then(function (result) {
+var data = result.data;
+state.review = String(data.epitaph).trim();
+state.reviewModel = data.model || "DeepSeek-V4-Flash";
+var based = formatBasedOn(data.based_on || null);
+if (result.viaSummary) {
+state.reviewBasis = (LANG === "en" ? ("Written by AI (" + state.reviewModel + ") from the layered summaries") : ("由 AI（" + state.reviewModel + "）根据分层摘要写成")) + (based? " · " + based: "");
+} else {
+state.reviewBasis = (LANG === "en" ? ("Written by AI (" + state.reviewModel + ") from the entries (summaries unavailable — fell back to sending all entries)") : ("由 AI（" + state.reviewModel + "）根据日记写成（后端摘要不可用，已退回发送全部日记的老办法）")) + (based? " · " + based: "");
+}
+}).catch(function (err) {
+if (err && err.message === "unauthorized") { state.reviewError = false; return;}
+/* 人生回顾没有本地兜底：失败就明确报错，绝不用模板编长文冒充 */
+state.review = "";
+state.reviewModel = "";
+state.reviewBasis = "";
+state.reviewError = true;
+}).then(function () {
+state.reviewGenerating = false;
+btn.disabled = false;
+btn.textContent = _t("生成人生回顾", "Generate life review");
+renderReview();
+if (state.review) toast(_t("人生回顾已生成", "Life review generated."));
+});
+}
+$("btn-review").addEventListener("click", generateReview);
+$("btn-copy-review").addEventListener("click", function () {
+if (!state.review) return;
+function done() { toast(_t("人生回顾已复制", "Life review copied."));}
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = state.review;
+ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy");} catch (e) { /* 忽略 */}
+document.body.removeChild(ta);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(state.review).then(done, function () { fallback(); done();});
+} else { fallback(); done();}
+});
+
+/* ---------------- 分层摘要 ---------------- */
+function fmtUpdatedAt(v) {
+if (!v) return "";
+var d = new Date(v);
+if (isNaN(d.getTime())) return String(v);
+if (LANG === "en") return MONTHS_EN_SHORT[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+return d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日 " +
+String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function weekMondayMonthKey(key) {
+/* 2026-W48 -> 该周周一所在的月份键 2026-11；算不出时返回空 */
+var m = /^(\d{4})-W(\d{1,2})$/.exec(key || "");
+if (!m) return "";
+var year = Number(m[1]), week = Number(m[2]);
+var jan4 = new Date(Date.UTC(year, 0, 4));
+var dow = (jan4.getUTCDay() + 6) % 7; // 周一=0
+var monday = new Date(jan4.getTime() - dow * 86400000 + (week - 1) * 7 * 86400000);
+return monday.getUTCFullYear() + "-" + String(monday.getUTCMonth() + 1).padStart(2, "0");
+}
+function sumItemHtml(s, level) {
+var periodLabel = s.period === "year"? _t("年记", "Yearly"): s.period === "month"? _t("月记", "Monthly"): _t("周记", "Weekly");
+var meta = [];
+if (s.source_count != null) meta.push(LANG === "en" ? ("From " + s.source_count + (s.source_count === 1 ? " entry" : " entries")) : ("来源 " + s.source_count + " 篇"));
+if (s.updated_at) meta.push(_t("更新于 ", "Updated ") + fmtUpdatedAt(s.updated_at));
+return '<div class="sum-item level-' + level + '">' +
+'<div class="sum-head"><span class="sum-key">' + esc(s.key) + '</span>' +
+'<span class="sum-period ' + esc(s.period) + '">' + periodLabel + "</span>" +
+(meta.length? '<span class="sum-meta">' + esc(meta.join(" · ")) + "</span>": "") + "</div>" +
+'<p class="sum-content">' + esc(s.content || "") + "</p></div>";
+}
+function renderSummaries() {
+var years = state.summaries.filter(function (s) { return s.period === "year";});
+var months = state.summaries.filter(function (s) { return s.period === "month";});
+var weeks = state.summaries.filter(function (s) { return s.period === "week";});
+var sumStats = $("sum-stats-line");
+if (sumStats) {
+sumStats.innerHTML = LANG === "en"
+? ("Yearly <span>" + years.length + "</span> · Monthly <span>" + months.length + "</span> · Weekly <span>" + weeks.length + "</span>")
+: ("年记 <span>" + years.length + "</span> · 月记 <span>" + months.length + "</span> · 周记 <span>" + weeks.length + "</span>");
+}
+var box = $("summaries-box");
+if (state.summariesLoading) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('正在加载摘要…', 'Loading summaries…') + '</div>' + _t('正在从后端读取摘要树。', 'Reading the summary tree from the server.') + '</div>';
+return;
+}
+if (state.backendAvailable === false) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('后端不可用', 'Server unavailable') + '</div>' + _t('后端不可用，日记只存在本页，刷新会丢，摘要也暂时读不到。等后端恢复后，这里会按年、月、周分层显示摘要。', 'The server is unavailable, so entries live only on this page and summaries cannot be loaded. Once it is back, summaries will appear here by year, month and week.') + '</div>';
+return;
+}
+if (!state.summaries.length) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('还没有摘要', 'No summaries yet') + '</div>' + _t('摘要由系统每周、每月自动生成：先写日记，周记、月记、年记会逐层压出来，到时候这里就能看到。', 'Summaries are generated automatically every week and month: write entries first, and weekly, monthly and yearly notes will be condensed layer by layer and shown here.') + '</div>';
+return;
+}
+function byKeyDesc(a, b) { return a.key < b.key? 1: a.key > b.key? -1: 0;}
+years.sort(byKeyDesc); months.sort(byKeyDesc); weeks.sort(byKeyDesc);
+var usedWeeks = {};
+var usedMonths = {};
+var html = "";
+years.forEach(function (y) {
+html += '<div class="sum-year-label">' + esc(y.key) + _t(" 年", "") + "</div>";
+html += sumItemHtml(y, "year");
+var yMonths = months.filter(function (mo) { return mo.key.indexOf(y.key + "-") === 0;});
+yMonths.forEach(function (mo) {
+usedMonths[mo.key] = true;
+html += sumItemHtml(mo, "month");
+weeks.forEach(function (w) {
+if (weekMondayMonthKey(w.key) === mo.key) {
+usedWeeks[w.key] = true;
+html += sumItemHtml(w, "week");
+}
+});
+});
+});
+/* 没有对应年记的月份、没有归入月份的周记，单独列出，不丢弃 */
+var restMonths = months.filter(function (mo) { return!usedMonths[mo.key];});
+restMonths.forEach(function (mo) {
+html += sumItemHtml(mo, "month");
+weeks.forEach(function (w) {
+if (weekMondayMonthKey(w.key) === mo.key) {
+usedWeeks[w.key] = true;
+html += sumItemHtml(w, "week");
+}
+});
+});
+var restWeeks = weeks.filter(function (w) { return!usedWeeks[w.key];});
+if (restWeeks.length) {
+if (years.length || restMonths.length) html += '<div class="sum-year-label">' + _t('周记', 'Weekly notes') + '</div>';
+restWeeks.forEach(function (w) { html += sumItemHtml(w, "week");});
+}
+box.innerHTML = html || ('<div class="empty"><div class="big">' + _t('还没有摘要', 'No summaries yet') + '</div>' + _t('摘要由系统每周、每月自动生成。', 'Summaries are generated automatically every week and month.') + '</div>');
+}
+function loadSummaries() {
+if (state.summariesLoading) return Promise.resolve();
+state.summariesLoading = true;
+renderSummaries();
+return apiFetch("/api/summaries").then(function (res) {
+if (!res.ok) throw new Error("summaries api " + res.status);
+return res.json();
+}).then(function (data) {
+state.summaries = (data && data.summaries) || [];
+state.summariesLoading = false;
+if (state.backendAvailable !== true) setBackendAvailable(true);
+renderSummaries();
+}).catch(function (err) {
+state.summariesLoading = false;
+if (err && err.message === "unauthorized") return;
+if (state.backendAvailable !== false) setBackendAvailable(false);
+renderSummaries();
+});
+}
+$("btn-refresh-summaries").addEventListener("click", function () {
+loadSummaries().then(function () {
+if (state.backendAvailable === true) toast(_t("摘要已刷新", "Summaries refreshed."));
+});
+});
+
+/* ---------------- 模拟时间 ---------------- */
+function newSim() {
+return {
+days: 0,
+startDate: todayStr(),
+sentStage: 0, // 已发到第几封提醒（0-3）
+finished: false, // 已自动生成并寄出
+replied: false,
+mails: [] // {kind, to, subject, body, day}
+};
+}
+state.sim = newSim();
+
+function syncLadderLabels() {
+var s = state.settings;
+$("node-d1").textContent = s.d1;
+$("node-d2").textContent = s.d2;
+$("node-d3").textContent = s.d3;
+$("legend-d1").textContent = s.d1;
+$("legend-d2").textContent = s.d2;
+$("legend-d3").textContent = s.d3;
+var max = s.d3 + 6;
+$("node-1").style.left = (s.d1 / max * 100) + "%";
+$("node-2").style.left = (s.d2 / max * 100) + "%";
+$("node-3").style.left = (s.d3 / max * 100) + "%";
+renderSim();
+}
+
+function reminderMailEn(stage, day) {
+var st = state.settings;
+var to = st.email || "(your email is not set)";
+var simDate = fmtDate(addDays(state.sim.startDate, day));
+if (stage === 1) {
+return { kind: "First reminder", to: to, day: day, realKind: "reminder", stage: stage, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "", subject: "Long time no see — are you well?",
+body: "Hello.\n\nYou have not opened Epitaph or written a new entry for " + day + " days.\nIf all is well, just reply to this email — anything at all, even a single word — and the timer restarts.\n\nIf there is still no reply by day " + st.d2 + ", we will write once more to check.\n\n— Epitaph · " + simDate};
+}
+if (stage === 2) {
+return { kind: "Second reminder", to: to, day: day, realKind: "reminder", stage: stage, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "", subject: "Second check-in: please reply",
+body: "Hello.\n\nThis is the second reminder: you have not used Epitaph for " + day + " days. The first letter received no reply, and we are a little worried.\nPlease reply with anything to let us know you are well, and everything stops at once.\n\nIf there is still no reply by day " + st.d3 + ", we will make one final confirmation.\n\n— Epitaph · " + simDate};
+}
+return { kind: "Final confirmation", to: to, day: day, realKind: "reminder", stage: stage, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "", subject: "Final confirmation: with no reply, your epitaph will be sent as arranged",
+body: "Hello.\n\nThis is the final confirmation: you have not used Epitaph for " + day + " days, and neither of the first two letters received a reply.\n\nAs you arranged, if there is still no reply, the system will generate an epitaph from your diary and send it to your chosen email" + (st.recipient ? " (" + st.recipient + ")" : "") + ".\nIt is not too late — reply to this email and everything stops.\n\n— Epitaph · " + simDate};
+}
+function reminderMail(stage, day) {
+if (LANG === "en") return reminderMailEn(stage, day);
+var s = state.settings;
+var to = s.email || "（未填写你的邮箱）";
+var simDate = fmtDate(addDays(state.sim.startDate, day));
+if (stage === 1) {
+return { kind: "第一次提醒", to: to, day: day, realKind: "reminder", stage: stage, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "", subject: "好久不见，你还好吗？",
+body: "你好。\n\n你已经 " + day + " 天没有打开「墓志铭」，也没有写新日记了。\n如果一切安好，请直接回复这封邮件，写什么都可以——哪怕只是一个字，计时就会重新开始。\n\n若到第 " + s.d2 + " 天仍没有回音，我们会再写一封信来确认。\n\n—— 墓志铭 · " + simDate};
+}
+if (stage === 2) {
+return { kind: "第二次提醒", to: to, day: day, realKind: "reminder", stage: stage, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "", subject: "第二次确认：请回个话",
+body: "你好。\n\n这是第二次提醒：你已 " + day + " 天没有使用「墓志铭」。上一封信没有收到回复，我们有些担心。\n请回复任意内容报个平安，一切流程都会立刻停下。\n\n若到第 " + s.d3 + " 天仍无回音，我们将做最后一次确认。\n\n—— 墓志铭 · " + simDate};
+}
+return { kind: "最后确认", to: to, day: day, realKind: "reminder", stage: stage, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "", subject: "最后确认：若再无回复，将按约定寄出墓志铭",
+body: "你好。\n\n这是最后一次确认：你已 " + day + " 天没有使用「墓志铭」，前两封信也都没有回复。\n\n按你生前的约定，若仍无回音，系统将根据你的日记自动生成墓志铭，并发送至你预定的邮箱" + (s.recipient? "（" + s.recipient + "）": "") + "。\n现在回复这封邮件，一切都还来得及。\n\n—— 墓志铭 · " + simDate};
+}
+
+function finalMailEn(day, epitaphText) {
+var st2 = state.settings;
+var bodyText2 = epitaphText ? epitaphText : "(No diary was left behind, so no epitaph could be generated.)";
+var simDate2 = fmtDate(addDays(state.sim.startDate, day));
+return {
+kind: "Epitaph · Sent", to: st2.recipient || "(recipient email is not set)", day: day,
+realKind: "final", stage: 0, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "",
+subject: "The life of " + displayName(),
+body: "This letter is sent automatically by Epitaph, as arranged.\nThe recipient is the contact " + displayName() + " chose in life.\n\nOver " + st2.d3 + " days we sent three reminder letters and received no reply. As arranged, here is the epitaph drawn from their diary:\n\n————————\n" + bodyText2 + "\n————————\n\nThe full diary remains sealed as arranged and is not sent with this letter.\n\n— Epitaph · " + simDate2,
+final: true
+};
+}
+function finalMail(day, epitaphText) {
+if (LANG === "en") return finalMailEn(day, epitaphText);
+var s = state.settings;
+var bodyText = epitaphText? epitaphText: "（其生前未留下日记，无法生成墓志铭正文。）";
+var simDate = fmtDate(addDays(state.sim.startDate, day));
+return {
+kind: "墓志铭 · 已寄出", to: s.recipient || "（未填写预定收件邮箱）", day: day,
+realKind: "final", stage: 0, nowIso: addDays(state.sim.startDate, day), sendState: "pending", sendNote: "",
+subject: "" + displayName() + " 的一生",
+body: "这封信由「墓志铭」按约定自动发出。\n收信人是 " + displayName() + " 生前预定的联系人。\n\n在长达 " + s.d3 + " 天的时间里，我们先后发出三封提醒信，均未收到回复。按约定，现将其生前日记提炼成的墓志铭寄出：\n\n————————\n" + bodyText + "\n————————\n\n其全部日记原文仍按约定封存，不随此信寄出。\n\n—— 墓志铭 · " + simDate,
+final: true
+};
+}
+
+function renderSim() {
+var sim = state.sim, s = state.settings;
+$("sim-days").textContent = sim.days;
+$("sim-date").textContent = _t("模拟日期：", "Simulated date: ") + fmtDate(addDays(sim.startDate, sim.days)) + _t("（上次使用：", " (last active: ") + fmtDate(sim.startDate) + _t("）", ")");
+var max = s.d3 + 6;
+$("ladder-fill").style.width = Math.min(100, sim.days / max * 100) + "%";
+[1, 2, 3].forEach(function (i) {
+var on = sim.sentStage >= i;
+$("node-" + i).classList.toggle("hit", on);
+$("node-" + i).querySelector(".dotn").classList.toggle("dotn-hit", on);
+});
+var st = $("sim-status");
+st.className = "sim-status";
+if (sim.finished) { st.textContent = _t("已自动生成墓志铭，并寄至预定邮箱", "Epitaph generated and sent to your recipient"); st.classList.add("done");}
+else if (sim.replied) { st.textContent = _t("已收到回复，确认平安，计时清零", "Reply received — you are well, timer reset"); st.classList.add("done");}
+else if (sim.sentStage === 3) { st.textContent = _t("最后确认已发出 · 等待回复", "Final confirmation sent · awaiting reply"); st.classList.add("danger");}
+else if (sim.sentStage === 2) { st.textContent = _t("第二次提醒已发出 · 等待回复", "Second reminder sent · awaiting reply"); st.classList.add("warn");}
+else if (sim.sentStage === 1) { st.textContent = _t("第一次提醒已发出 · 等待回复", "First reminder sent · awaiting reply"); st.classList.add("warn");}
+else { st.textContent = _t("一切如常", "All is well");}
+[1, 2, 3].forEach(function (ni) {
+var nl = $("node-" + ni) ? $("node-" + ni).querySelector(".nlabel") : null;
+if (nl && nl.firstChild && nl.lastChild) {
+nl.firstChild.textContent = LANG === "en" ? "Day " : "第 ";
+nl.lastChild.textContent = LANG === "en" ? "" : " 天";
+}
+});
+var legend = $("ladder-legend");
+if (legend) {
+legend.innerHTML = LANG === "en"
+? ("First reminder on day <span id=\"legend-d1\">" + s.d1 + "</span> · Second on day <span id=\"legend-d2\">" + s.d2 + "</span> · Final confirmation on day <span id=\"legend-d3\">" + s.d3 + "</span> · Still no reply after that: generated and sent automatically")
+: ("第 <span id=\"legend-d1\">" + s.d1 + "</span> 天发第一封提醒 · 第 <span id=\"legend-d2\">" + s.d2 + "</span> 天发第二封 · 第 <span id=\"legend-d3\">" + s.d3 + "</span> 天最后确认 · 此后仍无回复，自动生成并寄出");
+}
+$("btn-reply").disabled =!(sim.sentStage >= 1 &&!sim.finished);
+$("btn-next-node").disabled = sim.finished;
+
+var box = $("mailbox");
+if (!sim.mails.length) {
+box.innerHTML = '<div class="empty"><div class="big">' + _t('暂无邮件', 'No mail yet') + '</div>' + _t('快进时间，看看第一封提醒信什么时候到。', 'Fast-forward time and see when the first reminder arrives.') + '</div>';
+return;
+}
+var html = "";
+for (var mi = sim.mails.length - 1; mi >= 0; mi--) {
+var m = sim.mails[mi];
+var sendHtml = "";
+if (m.realKind) {
+if (m.sendState === "sent") {
+sendHtml = '<span class="m-send ok">' + _t('真实邮件：已发送至 ', 'Real email: sent to ') + esc(m.sendNote || m.to) + "</span>";
+} else if (m.sendState === "failed") {
+sendHtml = '<span class="m-send err">' + _t('真实邮件：发送失败', 'Real email: failed to send') + (m.sendNote? _t("（", " (") + esc(m.sendNote) + _t("）", ")"): "") + '</span> <button class="m-resend" data-resend="' + mi + '">' + _t('重新发送', 'Resend') + '</button>';
+} else {
+sendHtml = '<span class="m-send pending">' + _t('真实邮件：发送中…', 'Real email: sending…') + '</span>';
+}
+}
+html += '<div class="mail' + (m.final? " sent-final": "") + '">' +
+'<div class="m-meta"><span class="m-kind' + (m.final ? " m-kind-final" : "") + '">' + esc(m.kind) + "</span>" +
+("<span>" + _t("收件人：", "To: ") + esc(m.to) + "</span>") +
+("<span>" + (LANG === "en" ? ("Simulated day " + m.day + " · ") : ("模拟第 " + m.day + " 天 · ")) + esc(fmtDate(addDays(sim.startDate, m.day))) + "</span>") +
+(sendHtml? "<span>" + sendHtml + "</span>": "") + "</div>" +
+"<h4>" + esc(m.subject) + "</h4>" +
+'<div class="m-body">' + esc(m.body) + "</div></div>";
+}
+box.innerHTML = html;
+box.querySelectorAll("button[data-resend]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var mail = state.sim.mails[Number(btn.dataset.resend)];
+if (!mail || mail.sendState === "pending") return;
+mail.sendState = "pending";
+mail.sendNote = "";
+renderSim();
+if (mail.realKind === "final") sendRealFinal(mail.nowIso, mail);
+else sendRealReminder(mail.stage, mail.nowIso, mail);
+});
+});
+}
+
+/* 模拟跨过提醒节点 / 终点时，真的把邮件发出去；结果写回信件卡片（已发送/失败原因），失败可点卡片上的「重新发送」 */
+function sendRealReminder(stage, nowStr, mail) {
+apiFetch("/api/reminders/send", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ kind: "reminder", stage: stage, now: nowStr })
+}).then(function (res) {
+return res.json().catch(function () { return {};}).then(function (data) { return { ok: res.ok, data: data };});
+}).then(function (r) {
+if (r.ok) {
+if (mail) { mail.sendState = "sent"; mail.sendNote = (r.data && r.data.sent && r.data.sent.to) || mail.to;}
+toast(LANG === "en" ? ("Reminder " + stage + " was really sent to your email.") : ("第 " + stage + " 封提醒信已真实发出到你的邮箱"));
+} else if (r.data && String(r.data.error || "").indexOf("no reminder email") !== -1) {
+if (mail) { mail.sendState = "failed"; mail.sendNote = _t("托付设置里还没填你的邮箱", "Your email is not set in Entrust Settings");}
+toast(_t("未填提醒邮箱，这封提醒信没发出去", "No reminder email set — this reminder was not sent."));
+} else {
+if (mail) { mail.sendState = "failed"; mail.sendNote = _t("发信服务暂时不可用", "The mail service is temporarily unavailable");}
+toast(_t("提醒信发送失败，可在信件下方点「重新发送」", "Reminder failed to send — tap Resend under the letter."));
+}
+renderSim();
+}).catch(function (err) {
+if (mail) {
+mail.sendState = "failed";
+mail.sendNote = err && err.message === "unauthorized"? _t("登录已过期，请重新登录后再试", "Session expired — log in again and retry"): _t("网络连接失败", "Network error");
+renderSim();
+}
+if (err && err.message === "unauthorized") return;
+toast(_t("提醒信发送失败，可在信件下方点「重新发送」", "Reminder failed to send — tap Resend under the letter."));
+});
+}
+function sendRealFinal(nowStr, mail) {
+apiFetch("/api/reminders/send", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ kind: "final", now: nowStr })
+}).then(function (res) {
+return res.json().catch(function () { return {};}).then(function (data) { return { ok: res.ok, data: data };});
+}).then(function (r) {
+if (r.ok) {
+if (mail) { mail.sendState = "sent"; mail.sendNote = (r.data && r.data.sent && r.data.sent.to) || mail.to;}
+toast(_t("墓志铭已真实寄给预定收件人", "The epitaph was really sent to your recipient."));
+} else if (r.data && String(r.data.error || "").indexOf("no recipient") !== -1) {
+if (mail) { mail.sendState = "failed"; mail.sendNote = _t("托付设置里还没填预定收件邮箱", "Recipient email is not set in Entrust Settings");}
+toast(_t("未填预定收件邮箱，墓志铭没寄出", "No recipient email set — the epitaph was not sent."));
+} else {
+if (mail) { mail.sendState = "failed"; mail.sendNote = _t("发信服务暂时不可用", "The mail service is temporarily unavailable");}
+toast(_t("墓志铭发送失败，可在信件下方点「重新发送」", "Epitaph failed to send — tap Resend under the letter."));
+}
+renderSim();
+}).catch(function (err) {
+if (mail) {
+mail.sendState = "failed";
+mail.sendNote = err && err.message === "unauthorized"? _t("登录已过期，请重新登录后再试", "Session expired — log in again and retry"): _t("网络连接失败", "Network error");
+renderSim();
+}
+if (err && err.message === "unauthorized") return;
+toast(_t("墓志铭发送失败，可在信件下方点「重新发送」", "Epitaph failed to send — tap Resend under the letter."));
+});
+}
+
+function advanceSim(toDay) {
+var sim = state.sim, s = state.settings;
+if (sim.finished || state.generating) return;
+sim.days = Math.max(sim.days, toDay);
+[s.d1, s.d2, s.d3].forEach(function (threshold, i) {
+var stage = i + 1;
+if (sim.days >= threshold && sim.sentStage < stage) {
+sim.sentStage = stage;
+var mail = reminderMail(stage, threshold);
+sim.mails.push(mail);
+sendRealReminder(stage, mail.nowIso, mail);
+}
+});
+if (sim.days > s.d3 && sim.sentStage >= 3 &&!sim.finished) {
+var finalDay = sim.days;
+renderSim();
+/* 自动生成同样走 /api/epitaph 接口，失败才本地兜底 */
+if (!state.entries.length) {
+sim.finished = true;
+var fm1 = finalMail(finalDay, null);
+sim.mails.push(fm1);
+renderSim();
+toast(_t("无回复：已自动生成墓志铭并寄出（也可在「墓志铭」页查看）", "No reply: epitaph generated and sent (also viewable on the Epitaph page)."));
+sendRealFinal(fm1.nowIso, fm1);
+return;
+}
+generateEpitaphViaAI(state.style).then(function (res) {
+sim.finished = true;
+var fm2 = finalMail(finalDay, res? res.text: null);
+sim.mails.push(fm2);
+renderSim();
+if (res && res.source === "local") toast(_t("无回复：AI 接口不可用，已用本地兜底生成并寄出", "No reply: AI unavailable — a local fallback was generated and sent."));
+else toast(_t("无回复：已由 AI 自动生成墓志铭并寄出（也可在「墓志铭」页查看）", "No reply: AI generated the epitaph and it was sent (also viewable on the Epitaph page)."));
+sendRealFinal(fm2.nowIso, fm2);
+});
+return;
+}
+renderSim();
+}
+$("btn-plus1").addEventListener("click", function () { advanceSim(state.sim.days + 1);});
+$("btn-plus7").addEventListener("click", function () { advanceSim(state.sim.days + 7);});
+$("btn-next-node").addEventListener("click", function () {
+var s = state.settings, sim = state.sim;
+var targets = [s.d1, s.d2, s.d3, s.d3 + 1];
+for (var i = 0; i < targets.length; i++) {
+if (targets[i] > sim.days) { advanceSim(targets[i]); return;}
+}
+});
+$("btn-reply").addEventListener("click", function () {
+var sim = state.sim;
+sim.mails.push({
+kind: _t("你的回复", "Your reply"), to: _t("墓志铭系统", "Epitaph system"), day: sim.days,
+subject: _t("回复：我还在", "Reply: I am still here"),
+body: _t("（模拟）你回复了提醒邮件。\n系统确认你平安无事：提醒流程终止，未使用天数清零，墓志铭不会生成，也不会寄出。\n\n欢迎回来，记得写下今天。", "(Simulated) You replied to the reminder.\nThe system confirms you are well: the reminder flow stops, the inactive-day count resets, and no epitaph is generated or sent.\n\nWelcome back — remember to write down today.")
+});
+sim.replied = true;
+sim.days = 0;
+sim.sentStage = 0;
+sim.startDate = todayStr();
+renderSim();
+toast(_t("已确认平安，计时清零", "Confirmed well — timer reset."));
+});
+function resetSim(silent) {
+state.sim = newSim();
+renderSim();
+if (!silent) toast(_t("模拟已重置", "Simulation reset."));
+}
+$("btn-sim-reset").addEventListener("click", function () { resetSim(false);});
+
+/* ---------------- 移动端键盘不遮挡：聚焦时把输入框滚到可见区 ---------------- */
+(function () {
+  var isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (!isCoarse) return;
+  var focusTimer = null;
+  document.addEventListener("focusin", function (ev) {
+    var el = ev.target;
+    if (!el || !(el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) return;
+    if (el.type === "hidden" || el.readOnly) return;
+    clearTimeout(focusTimer);
+    /* 等键盘弹起、视口稳定后再滚动，避免滚到一半被键盘盖住 */
+    focusTimer = setTimeout(function () {
+      try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); }
+    }, 320);
+  });
+  /* 视口高度变化（键盘收起）时，正文高度重新计算，避免留白错位 */
+  if (window.visualViewport) {
+    var vvTimer = null;
+    window.visualViewport.addEventListener("resize", function () {
+      clearTimeout(vvTimer);
+      vvTimer = setTimeout(function () { if (typeof growBody === "function") growBody(); }, 120);
+    });
+  }
+})();
+
+/* ---------------- 初始化 ---------------- */
+syncLadderLabels();
+renderDiary();
+renderSim();
+renderEpitaph();
+renderReview();
+renderSummaries();
+/* 先按已保存/设备语言应用界面语言，再校验登录态 */
+$("sync-text").textContent = _t("正在连接…", "Connecting…");
+applyI18n();
+/* 打开页面先校验登录态：有 token 先问 /api/me，通过才进日记首页并加载日记与摘要；未登录先显示对外介绍页，点按钮才进登录/注册 */
+checkAuth();
+</script>
+</body>
+</html>

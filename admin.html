@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>墓志铭 · 管理员</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #f6f1e7;
+        --paper-deep: #efe7d8;
+        --card: #fffdf8;
+        --ink: #2e2a24;
+        --ink-soft: #6f675a;
+        --line: #ddd2bf;
+        --accent: #b4552d;
+        --accent-ink: #ffffff;
+        --accent-soft: #f3e3d8;
+        --ok: #3f7a4e;
+        --ok-bg: #e4efe2;
+        --bad: #a03428;
+        --bad-bg: #f6e0db;
+        --warn-bg: #f8ecd4;
+        --shadow: 0 1px 2px rgba(62, 48, 28, .06), 0 8px 24px rgba(62, 48, 28, .07);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #1d1a16;
+          --paper-deep: #171410;
+          --card: #26221d;
+          --ink: #ece5d8;
+          --ink-soft: #a89c89;
+          --line: #3d372e;
+          --accent: #d07a4e;
+          --accent-ink: #1d130c;
+          --accent-soft: #3a2a20;
+          --ok: #8fc79b;
+          --ok-bg: #26352a;
+          --bad: #e89a8d;
+          --bad-bg: #3d2723;
+          --warn-bg: #3a3120;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, .serif { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; }
+      button, input { font: inherit; }
+      button, [role="button"], input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- 通用 ---------- */
+      .hidden { display: none !important; }
+      .muted { color: var(--ink-soft); }
+      .small { font-size: 13px; }
+      .error-box {
+        background: var(--bad-bg); color: var(--bad);
+        border: 1px solid var(--bad);
+        border-radius: 10px; padding: 10px 14px; margin: 14px 0 0;
+        font-size: 14px;
+      }
+      .notice-box {
+        background: var(--warn-bg);
+        border: 1px solid var(--line);
+        border-radius: 10px; padding: 10px 14px; margin: 14px 0 0;
+        font-size: 14px;
+      }
+      label.field { display: block; margin-top: 16px; }
+      label.field span { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+      input[type="password"], input[type="text"] {
+        width: 100%; padding: 10px 12px;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: var(--paper); color: var(--ink);
+      }
+      input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 10px; padding: 8px 16px; cursor: pointer;
+        font-size: 14px; font-weight: 500; text-decoration: none;
+        transition: background .15s ease, border-color .15s ease;
+      }
+      .btn:hover { border-color: var(--ink-soft); }
+      .btn:disabled { opacity: .55; cursor: default; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.primary:hover { filter: brightness(1.06); }
+      .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.danger { color: #1d130c; } }
+      .btn.block { width: 100%; margin-top: 20px; }
+      .btn.sm { min-height: 2.25rem; padding: 4px 12px; font-size: 13px; border-radius: 8px; }
+
+      /* ---------- 登录 / 设置 ---------- */
+      .auth-card {
+        max-width: 420px; margin: 8vh auto 0;
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 28px 24px 24px;
+      }
+      .auth-card h1 { font-size: 26px; font-weight: 900; margin: 0; letter-spacing: .04em; }
+      .auth-card .sub { color: var(--ink-soft); margin: 6px 0 4px; font-size: 14px; }
+      .loading { text-align: center; color: var(--ink-soft); padding: 64px 0; }
+
+      /* ---------- 管理视图 ---------- */
+      .topbar {
+        display: flex; align-items: flex-end; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+      }
+      .topbar h1 { font-size: 26px; font-weight: 900; margin: 0; letter-spacing: .04em; }
+      .topbar .sub { color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
+      .topbar-actions { display: flex; gap: 8px; }
+      .stats {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+        margin-bottom: 20px;
+      }
+      .stat {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 14px 16px;
+      }
+      .stat .num { font-family: "Noto Serif SC", serif; font-size: 28px; font-weight: 700; line-height: 1.2; }
+      .stat .lbl { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+      @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+      .badge {
+        display: inline-block; font-size: 12px; font-weight: 500;
+        padding: 2px 10px; border-radius: 999px; line-height: 1.7;
+        white-space: nowrap;
+      }
+      .badge.ok { background: var(--ok-bg); color: var(--ok); }
+      .badge.off { background: var(--bad-bg); color: var(--bad); }
+
+      /* 桌面表格 */
+      table.users { width: 100%; border-collapse: collapse; background: var(--card);
+        border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+        box-shadow: var(--shadow); }
+      table.users th, table.users td { padding: 12px 14px; text-align: left; vertical-align: top; }
+      table.users th { font-size: 13px; color: var(--ink-soft); font-weight: 500;
+        background: var(--paper-deep); border-bottom: 1px solid var(--line); white-space: nowrap; }
+      table.users tr + tr td { border-top: 1px solid var(--line); }
+      table.users td.email { font-weight: 500; word-break: break-all; }
+      .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+      /* 手机卡片 */
+      .cards { display: none; }
+      .user-card {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 16px; margin-bottom: 12px;
+      }
+      .user-card .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+      .user-card .email { font-weight: 700; word-break: break-all; }
+      .user-card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 10px 0 12px; font-size: 14px; }
+      .user-card dt { color: var(--ink-soft); }
+      .user-card dd { margin: 0; }
+      @media (max-width: 719px) {
+        table.users { display: none; }
+        .cards { display: block; }
+      }
+
+      /* 行内确认 / 临时密码 */
+      .inline-panel {
+        margin-top: 10px; border: 1px solid var(--line); border-radius: 10px;
+        padding: 12px 14px; background: var(--paper);
+        font-size: 14px;
+      }
+      .inline-panel.danger-panel { border-color: var(--bad); background: var(--bad-bg); color: var(--ink); }
+      .inline-panel .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .temp-pw {
+        display: flex; gap: 8px; align-items: stretch; margin-top: 8px;
+      }
+      .temp-pw code {
+        flex: 1; display: flex; align-items: center;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 17px; letter-spacing: .06em;
+        background: var(--card); border: 1px dashed var(--accent);
+        border-radius: 10px; padding: 8px 12px; word-break: break-all;
+        user-select: all;
+      }
+      .empty { text-align: center; color: var(--ink-soft); padding: 48px 0; }
+      .toast {
+        position: fixed; left: 50%; transform: translateX(-50%);
+        bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+        background: var(--ink); color: var(--paper);
+        padding: 10px 18px; border-radius: 999px; font-size: 14px;
+        box-shadow: var(--shadow); z-index: 50; max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- 载入中 -->
+      <div id="view-loading" class="loading">正在连接服务器…</div>
+
+      <!-- 首次设置 -->
+      <section id="view-setup" class="auth-card hidden">
+        <h1>设置管理员密码</h1>
+        <p class="sub">这是管理页第一次打开。请设置一个单独的管理员密码，之后用它登录管理用户。</p>
+        <form id="form-setup" novalidate>
+          <label class="field">
+            <span>管理员密码</span>
+            <input type="password" id="setup-pw" autocomplete="new-password" placeholder="至少 8 位，含大小写字母和数字" />
+          </label>
+          <label class="field">
+            <span>再输一次</span>
+            <input type="password" id="setup-pw2" autocomplete="new-password" placeholder="与上面一致" />
+          </label>
+          <div id="setup-error" class="error-box hidden"></div>
+          <button type="submit" class="btn primary block" id="setup-submit">设置密码</button>
+        </form>
+      </section>
+
+      <!-- 登录 -->
+      <section id="view-login" class="auth-card hidden">
+        <h1>管理员登录</h1>
+        <p class="sub">输入管理员密码，管理墓志铭的用户。</p>
+        <form id="form-login" novalidate>
+          <label class="field">
+            <span>管理员密码</span>
+            <input type="password" id="login-pw" autocomplete="current-password" placeholder="管理员密码" />
+          </label>
+          <div id="login-notice" class="notice-box hidden"></div>
+          <div id="login-error" class="error-box hidden"></div>
+          <button type="submit" class="btn primary block" id="login-submit">登录</button>
+        </form>
+      </section>
+
+      <!-- 用户管理 -->
+      <section id="view-admin" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1>用户管理</h1>
+            <div class="sub">墓志铭 · 管理员</div>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn" id="btn-refresh" type="button">刷新</button>
+            <button class="btn" id="btn-logout" type="button">退出登录</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="num" id="stat-total">–</div><div class="lbl">用户总数</div></div>
+          <div class="stat"><div class="num" id="stat-active">–</div><div class="lbl">正常</div></div>
+          <div class="stat"><div class="num" id="stat-disabled">–</div><div class="lbl">已禁用</div></div>
+          <div class="stat"><div class="num" id="stat-entries">–</div><div class="lbl">日记总数</div></div>
+        </div>
+
+        <div id="admin-error" class="error-box hidden" style="margin: 0 0 14px;"></div>
+        <div id="users-loading" class="loading hidden">正在读取用户列表…</div>
+        <div id="users-empty" class="empty hidden">还没有注册用户。</div>
+
+        <table class="users hidden" id="users-table">
+          <thead>
+            <tr>
+              <th>邮箱</th><th>注册时间</th><th>日记</th><th>最后活跃</th><th>状态</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+        <div class="cards" id="users-cards"></div>
+      </section>
+
+    </div>
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+      "use strict";
+      var TOKEN_KEY = "muzhiming_admin_token";
+      var users = [];
+      // 每个用户当前展开的行内面板：{ id: {type: 'reset'|'delete'|'temp', temp: '...'} }
+      var panels = {};
+
+      function $(id) { return document.getElementById(id); }
+      function token() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
+      function setToken(t) {
+        if (t) sessionStorage.setItem(TOKEN_KEY, t);
+        else sessionStorage.removeItem(TOKEN_KEY);
+      }
+
+      /* ---------- 错误信息转中文 ---------- */
+      function errText(status, raw) {
+        var msg = (raw && raw.error) || (raw && raw.message) || "";
+        if (status === 429 || /too many/i.test(msg)) return "尝试次数太多，15 分钟后再试";
+        if (status === 401) return "密码错误";
+        if (/passwords do not match/i.test(msg)) return "两次密码不一致";
+        if (/too short/i.test(msg)) return "密码至少 8 位";
+        if (/too weak/i.test(msg)) return "密码强度不够，要大小写字母加数字";
+        if (/already setup/i.test(msg)) return "管理员密码已经设置过了，请直接登录";
+        if (/not found|unknown user/i.test(msg)) return "用户不存在，可能已被删除";
+        if (msg) return "操作失败：" + msg;
+        return "操作失败，请稍后再试";
+      }
+
+      /* ---------- 网络 ---------- */
+      function api(method, path, body, auth) {
+        var headers = { "Content-Type": "application/json" };
+        if (auth) headers["Authorization"] = "Bearer " + token();
+        return fetch(path, {
+          method: method,
+          headers: headers,
+          body: body ? JSON.stringify(body) : undefined
+        }).then(function (res) {
+          return res.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+            return { status: res.status, data: data };
+          });
+        });
+      }
+      function netFail() { return "无法连接服务器，请检查网络后重试"; }
+
+      /* ---------- 视图切换 ---------- */
+      function show(view) {
+        ["view-loading", "view-setup", "view-login", "view-admin"].forEach(function (id) {
+          $(id).classList.toggle("hidden", id !== view);
+        });
+      }
+      function showError(el, text) {
+        el.textContent = text;
+        el.classList.remove("hidden");
+      }
+      function hideError(el) { el.classList.add("hidden"); el.textContent = ""; }
+
+      var toastTimer = null;
+      function toast(text) {
+        var el = $("toast");
+        el.textContent = text;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add("hidden"); }, 2600);
+      }
+
+      function backToLogin(notice) {
+        setToken("");
+        users = [];
+        panels = {};
+        show("view-login");
+        var n = $("login-notice");
+        if (notice) { n.textContent = notice; n.classList.remove("hidden"); }
+        else n.classList.add("hidden");
+        hideError($("login-error"));
+      }
+
+      /* ---------- 密码校验（与后端规则一致） ---------- */
+      function validatePassword(pw) {
+        if (!pw || pw.length < 8) return "密码至少 8 位";
+        if (!(/[a-z]/.test(pw) && /[A-Z]/.test(pw) && /[0-9]/.test(pw))) {
+          return "密码强度不够，要大小写字母加数字";
+        }
+        return "";
+      }
+      function genTempPassword() {
+        var upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        var lower = "abcdefghijkmnpqrstuvwxyz";
+        var digit = "23456789";
+        var all = upper + lower + digit;
+        var buf = new Uint32Array(12);
+        crypto.getRandomValues(buf);
+        var chars = [
+          upper[buf[0] % upper.length],
+          lower[buf[1] % lower.length],
+          digit[buf[2] % digit.length]
+        ];
+        for (var i = 3; i < 12; i++) chars.push(all[buf[i] % all.length]);
+        // 打乱顺序
+        var buf2 = new Uint32Array(12);
+        crypto.getRandomValues(buf2);
+        for (var j = chars.length - 1; j > 0; j--) {
+          var k = buf2[j] % (j + 1);
+          var tmp = chars[j]; chars[j] = chars[k]; chars[k] = tmp;
+        }
+        return chars.join("");
+      }
+
+      /* ---------- 启动 ---------- */
+      function init() {
+        show("view-loading");
+        api("GET", "/api/admin/status", null, false).then(function (r) {
+          if (r.status === 200 && r.data) {
+            if (r.data.setup_required) { show("view-setup"); return; }
+            if (token()) { show("view-admin"); loadUsers(); }
+            else show("view-login");
+          } else {
+            show("view-login");
+            showError($("login-error"), "无法确认服务器状态，请稍后重试");
+          }
+        }).catch(function () {
+          show("view-login");
+          showError($("login-error"), netFail());
+        });
+      }
+
+      /* ---------- 设置 ---------- */
+      $("form-setup").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pw = $("setup-pw").value;
+        var pw2 = $("setup-pw2").value;
+        var errEl = $("setup-error");
+        var v = validatePassword(pw);
+        if (v) { showError(errEl, v); return; }
+        if (pw !== pw2) { showError(errEl, "两次密码不一致"); return; }
+        hideError(errEl);
+        var btn = $("setup-submit");
+        btn.disabled = true; btn.textContent = "设置中…";
+        api("POST", "/api/admin/setup", { password: pw, confirm_password: pw2 }, false)
+          .then(function (r) {
+            if (r.status === 200) {
+              show("view-login");
+              var n = $("login-notice");
+              n.textContent = "管理员密码已设置好，用它登录即可。";
+              n.classList.remove("hidden");
+              $("login-pw").focus();
+            } else {
+              showError(errEl, errText(r.status, r.data));
+            }
+          })
+          .catch(function () { showError(errEl, netFail()); })
+          .finally(function () { btn.disabled = false; btn.textContent = "设置密码"; });
+      });
+
+      /* ---------- 登录 / 退出 ---------- */
+      $("form-login").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pw = $("login-pw").value;
+        var errEl = $("login-error");
+        if (!pw) { showError(errEl, "请输入管理员密码"); return; }
+        hideError(errEl);
+        $("login-notice").classList.add("hidden");
+        var btn = $("login-submit");
+        btn.disabled = true; btn.textContent = "登录中…";
+        api("POST", "/api/admin/login", { password: pw }, false)
+          .then(function (r) {
+            if (r.status === 200 && r.data && r.data.token) {
+              setToken(r.data.token);
+              $("login-pw").value = "";
+              show("view-admin");
+              loadUsers();
+            } else {
+              showError(errEl, errText(r.status, r.data));
+            }
+          })
+          .catch(function () { showError(errEl, netFail()); })
+          .finally(function () { btn.disabled = false; btn.textContent = "登录"; });
+      });
+
+      $("btn-logout").addEventListener("click", function () {
+        api("POST", "/api/admin/logout", null, true).catch(function () {}).finally(function () {
+          backToLogin("");
+          toast("已退出登录");
+        });
+      });
+      $("btn-refresh").addEventListener("click", function () { loadUsers(); });
+
+      /* ---------- 用户列表 ---------- */
+      function loadUsers() {
+        hideError($("admin-error"));
+        $("users-loading").classList.remove("hidden");
+        api("GET", "/api/admin/users", null, true).then(function (r) {
+          $("users-loading").classList.add("hidden");
+          if (r.status === 401) { backToLogin("登录已过期，请重新登录"); return; }
+          if (r.status !== 200 || !r.data || !Array.isArray(r.data.users)) {
+            showError($("admin-error"), errText(r.status, r.data));
+            return;
+          }
+          users = r.data.users;
+          // 清掉已不存在用户的面板状态
+          var ids = {};
+          users.forEach(function (u) { ids[u.id] = true; });
+          Object.keys(panels).forEach(function (id) { if (!ids[id]) delete panels[id]; });
+          renderUsers();
+        }).catch(function () {
+          $("users-loading").classList.add("hidden");
+          showError($("admin-error"), netFail());
+        });
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function fmtDate(s) {
+        if (!s) return "";
+        return String(s).replace("T", " ").replace(/\.\d+/, "").replace(/Z$/, "");
+      }
+      function badge(u) {
+        return u.disabled
+          ? '<span class="badge off">已禁用</span>'
+          : '<span class="badge ok">正常</span>';
+      }
+
+      function panelHtml(u) {
+        var p = panels[u.id];
+        if (!p) return "";
+        if (p.type === "reset") {
+          return '<div class="inline-panel">确定要重置 <b>' + esc(u.email) + '</b> 的密码吗？' +
+            '系统会生成一个临时密码，重置后旧密码立即失效。' +
+            '<div class="row">' +
+            '<button class="btn primary sm" data-act="reset-confirm" data-id="' + u.id + '">生成临时密码</button>' +
+            '<button class="btn sm" data-act="cancel" data-id="' + u.id + '">取消</button>' +
+            '</div></div>';
+        }
+        if (p.type === "temp") {
+          return '<div class="inline-panel"><b>' + esc(u.email) + '</b> 的临时密码（只显示这一次，请复制后发给用户）：' +
+            '<div class="temp-pw"><code>' + esc(p.temp) + '</code>' +
+            '<button class="btn sm" data-act="copy" data-temp="' + esc(p.temp) + '">复制</button></div>' +
+            '<div class="row"><button class="btn sm" data-act="cancel" data-id="' + u.id + '">关闭</button></div></div>';
+        }
+        if (p.type === "delete") {
+          return '<div class="inline-panel danger-panel"><b>确定删除 ' + esc(u.email) + '？</b>' +
+            '该用户的全部日记、摘要和设置都会被永久删除，无法恢复。' +
+            '<div class="row">' +
+            '<button class="btn danger sm" data-act="delete-confirm" data-id="' + u.id + '">确认删除</button>' +
+            '<button class="btn sm" data-act="cancel" data-id="' + u.id + '">取消</button>' +
+            '</div></div>';
+        }
+        return "";
+      }
+
+      function actionsHtml(u) {
+        var toggle = u.disabled
+          ? '<button class="btn sm" data-act="enable" data-id="' + u.id + '">解封</button>'
+          : '<button class="btn sm" data-act="disable" data-id="' + u.id + '">禁用</button>';
+        return '<div class="actions">' + toggle +
+          '<button class="btn sm" data-act="reset" data-id="' + u.id + '">重置密码</button>' +
+          '<button class="btn sm" data-act="delete" data-id="' + u.id + '">删除</button></div>' +
+          panelHtml(u);
+      }
+
+      function renderUsers() {
+        var total = users.length;
+        var disabled = users.filter(function (u) { return !!u.disabled; }).length;
+        var entries = users.reduce(function (s, u) { return s + (Number(u.entries) || 0); }, 0);
+        $("stat-total").textContent = total;
+        $("stat-active").textContent = total - disabled;
+        $("stat-disabled").textContent = disabled;
+        $("stat-entries").textContent = entries;
+
+        $("users-empty").classList.toggle("hidden", total !== 0);
+        $("users-table").classList.toggle("hidden", total === 0);
+
+        $("users-tbody").innerHTML = users.map(function (u) {
+          return "<tr><td class='email'>" + esc(u.email) + "</td>" +
+            "<td>" + esc(fmtDate(u.created_at)) + "</td>" +
+            "<td>" + (Number(u.entries) || 0) + "</td>" +
+            "<td>" + (u.last_active ? esc(fmtDate(u.last_active)) : '<span class="muted">从未活跃</span>') + "</td>" +
+            "<td>" + badge(u) + "</td>" +
+            "<td>" + actionsHtml(u) + "</td></tr>";
+        }).join("");
+
+        $("users-cards").innerHTML = users.map(function (u) {
+          return '<div class="user-card"><div class="head"><div class="email">' + esc(u.email) + "</div>" + badge(u) + "</div>" +
+            "<dl>" +
+            "<dt>注册时间</dt><dd>" + esc(fmtDate(u.created_at)) + "</dd>" +
+            "<dt>日记篇数</dt><dd>" + (Number(u.entries) || 0) + "</dd>" +
+            "<dt>最后活跃</dt><dd>" + (u.last_active ? esc(fmtDate(u.last_active)) : "从未活跃") + "</dd>" +
+            "</dl>" + actionsHtml(u) + "</div>";
+        }).join("");
+      }
+
+      /* ---------- 用户操作 ---------- */
+      function findUser(id) {
+        for (var i = 0; i < users.length; i++) if (String(users[i].id) === String(id)) return users[i];
+        return null;
+      }
+      function busy(btn, on) {
+        if (!btn) return;
+        btn.disabled = on;
+      }
+      function post(path) { return api("POST", path, null, true); }
+
+      function handleAction(btn) {
+        var act = btn.getAttribute("data-act");
+        var id = btn.getAttribute("data-id");
+        var u = id ? findUser(id) : null;
+
+        if (act === "copy") {
+          var temp = btn.getAttribute("data-temp") || "";
+          var done = function () { toast("临时密码已复制"); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(temp).then(done, function () { toast("复制失败，请长按密码手动复制"); });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = temp; document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { toast("复制失败，请长按密码手动复制"); }
+            document.body.removeChild(ta);
+          }
+          return;
+        }
+        if (!u) return;
+
+        if (act === "cancel") { delete panels[u.id]; renderUsers(); return; }
+        if (act === "reset") { panels[u.id] = { type: "reset" }; renderUsers(); return; }
+        if (act === "delete") { panels[u.id] = { type: "delete" }; renderUsers(); return; }
+
+        if (act === "disable" || act === "enable") {
+          busy(btn, true);
+          post("/api/admin/users/" + u.id + (act === "disable" ? "/disable" : "/enable"))
+            .then(function (r) {
+              if (r.status === 401) { backToLogin("登录已过期，请重新登录"); return; }
+              if (r.status === 200) {
+                u.disabled = act === "disable" ? 1 : 0;
+                delete panels[u.id];
+                renderUsers();
+                toast(act === "disable" ? "已禁用 " + u.email : "已解封 " + u.email);
+              } else {
+                toast(errText(r.status, r.data));
+                busy(btn, false);
+              }
+            })
+            .catch(function () { toast(netFail()); busy(btn, false); });
+          return;
+        }
+
+        if (act === "reset-confirm") {
+          var temp = genTempPassword();
+          busy(btn, true);
+          api("POST", "/api/admin/users/" + u.id + "/reset-password", { new_password: temp }, true)
+            .then(function (r) {
+              if (r.status === 401) { backToLogin("登录已过期，请重新登录"); return; }
+              if (r.status === 200) {
+                panels[u.id] = { type: "temp", temp: temp };
+                renderUsers();
+              } else {
+                toast(errText(r.status, r.data));
+                busy(btn, false);
+              }
+            })
+            .catch(function () { toast(netFail()); busy(btn, false); });
+          return;
+        }
+
+        if (act === "delete-confirm") {
+          busy(btn, true);
+          post("/api/admin/users/" + u.id + "/delete")
+            .then(function (r) {
+              if (r.status === 401) { backToLogin("登录已过期，请重新登录"); return; }
+              if (r.status === 200) {
+                delete panels[u.id];
+                toast("已删除 " + u.email);
+                loadUsers();
+              } else {
+                toast(errText(r.status, r.data));
+                busy(btn, false);
+              }
+            })
+            .catch(function () { toast(netFail()); busy(btn, false); });
+          return;
+        }
+      }
+
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+        if (btn) handleAction(btn);
+      });
+
+      init();
+    </script>
+  </body>
+</html>
