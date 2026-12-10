@@ -1,44 +1,46 @@
+[English version](README_EN.md)
+
 # Muzhiming （墓志铭）
 
-A diary app with an ending built in. You write a little every day; if you go quiet for longer than the thresholds you set, the app sends reminder emails, and if there is still no reply, it asks an AI to write your epitaph from your diaries and sends it to the person you named.
+一款自带结局的日记应用。每天写一点；如果你超过自己设定的期限没有动静，应用会发提醒邮件；如果还是没有回应，它会请 AI 根据你的日记写一篇墓志铭，发送给你指定的人。
 
-Two kinds of writing:
+两种成文：
 
-- A short epitaph.
-- A long life review, chaptered along your timeline.
+- 简短墓志铭。
+- 按时间线分章节的长篇人生回顾。
 
-Live site: https://ny.aisort.cc.cd/
+线上地址：https://ny.aisort.cc.cd/
 
-## Stack
+## 技术栈
 
-- Backend: Python 3 standard library only, no third-party dependencies. SQLite storage.
-- Frontend: a single static HTML file (plus a separate admin page).
-- Served behind nginx, run as a systemd service.
-- AI: AMD DeepSeek-V4-Flash. Mail: Resend.
+- 后端：纯 Python 3 标准库，无第三方依赖。SQLite 存储。
+- 前端：单个静态 HTML 文件（另有一个独立的管理页）。
+- 经 nginx 反代，以 systemd 服务运行。
+- AI：AMD DeepSeek-V4-Flash。邮件：Resend。
 
-## Run it
+## 运行
 
 ```bash
-python3 server.py   # listens on 127.0.0.1:8000
+python3 server.py   # 监听 127.0.0.1:8000
 ```
 
-The backend reads secrets from files outside the repo — nothing secret is committed here:
+后端从仓库以外的文件读取密钥，仓库里没有任何密钥：
 
-- `/root/.config/amd/api_key` — LLM API key
-- `/root/.config/resend/api_key` — Resend API key
-- `/root/.config/muzhiming/cron_secret` — secret for the daily reminder timer
-- `/root/.config/muzhiming/admin_password_hash` — pbkdf2 hash of the admin password
+- `/root/.config/amd/api_key` — LLM API 密钥
+- `/root/.config/resend/api_key` — Resend API 密钥
+- `/root/.config/muzhiming/cron_secret` — 每日提醒定时任务的密钥
+- `/root/.config/muzhiming/admin_password_hash` — 管理员密码的 pbkdf2 哈希
 
-SQLite database: `/var/lib/muzhiming/muzhiming.db`.
+SQLite 数据库：`/var/lib/muzhiming/muzhiming.db`。
 
-## Deploy
+## 部署
 
-- `deploy/muzhiming-api.service` — systemd unit (runs the backend).
-- `deploy/nginx-muzhiming.conf` — nginx site: HTTPS, static frontend, `/api/` proxied to the backend with `CF-Connecting-IP` forwarded for rate limiting.
-- Serve `index.html` as the site root. Serve `admin.html` from a non-guessable path; it has its own password, separate from user accounts.
+- `deploy/muzhiming-api.service` — systemd 服务单元（运行后端）。
+- `deploy/nginx-muzhiming.conf` — nginx 站点配置：HTTPS、静态前端，`/api/` 反代到后端，并转发 `CF-Connecting-IP` 用于限流。
+- `index.html` 作为站点根目录。`admin.html` 请放在一个猜不到的路径下；它有独立的管理员密码，与用户账号分开。
 
-## Notes
+## 其他说明
 
-- Registration blocks disposable email domains and requires a password strength score of 3+.
-- Verification codes are rate-limited per IP and globally.
-- Summaries are generated automatically for finished weeks, months and years, layered so generation only reads the summaries plus up to ten important original entries.
+- 注册会拦截一次性邮箱域名，密码强度须达到 3 分以上。
+- 验证码发送有按 IP 与全局的限流。
+- 摘要对已结束的周、月、年自动生成，分层压缩，生成时只读摘要加最多 10 篇重要日记原文。
